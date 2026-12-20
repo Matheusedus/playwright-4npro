@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 2,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "weak_test::prove idempotent saves with the second save on a fresh connection like a second cli run one process hides orm state such as sqlite s last insert id",
+      "text": "Prove idempotent saves with the second save on a fresh connection, like a second CLI run; one process hides ORM state such as SQLite's last insert id.",
+      "signal": "weak_test",
+      "scope": "banco",
+      "status": "candidate",
+      "features": [
+        "scraper"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "C2 / COL-13 (banco)"
+      ],
+      "created": "2026-12-20T07:19:39Z",
+      "last_seen": "2026-12-20T07:19:39Z"
+    }
+  ]
+}
