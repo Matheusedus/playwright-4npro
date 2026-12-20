@@ -11,7 +11,7 @@
   Where: `package.json` (`exceljs`), `src/scraper/{alvo,alvos,extrair,scraper.service,scraper.module}.ts`, `src/saidas/excel.service.ts`, `src/comandos/coletar.command.ts`, `src/app.module.ts`, `.gitignore` (`exports/`, `data/`), testes `src/scraper/*.spec.ts`, `src/saidas/excel.service.spec.ts`
 - [x] **S2** Paginação: link absoluto, N páginas, fim do site e limite de `--paginas` - COL-02, COL-03, COL-04, COL-06
   Where: `src/scraper/scraper.service.ts`, `src/comandos/coletar.command.ts`, `test/rotas.ts` (fixture `books-pagina-50.html`), `test/coletar.e2e-spec.ts`
-- [ ] **S3** Banco SQLite sem duplicar: entidade, `opcoesBanco`, `BancoService` com upsert, `NODE_ENV` na config - COL-12, COL-13, COL-14, COL-16
+- [x] **S3** Banco SQLite sem duplicar: entidade, `opcoesBanco`, `BancoService` com upsert, `NODE_ENV` na config - COL-12, COL-13, COL-14, COL-16
   Where: `package.json` (`@nestjs/typeorm`, `typeorm`, `better-sqlite3`), `src/banco/*`, `src/config/ambiente.ts`, testes `src/banco/*.spec.ts`
 - [ ] **S4** Opções e resumo do comando: alvo desconhecido, `--saida`, formatação do Excel, resumo completo - COL-07, COL-11, COL-15, COL-17
   Where: `src/comandos/coletar.command.ts`, `src/saidas/excel.service.ts`, testes `src/comandos/coletar.command.spec.ts`, `test/coletar.e2e-spec.ts`

@@ -11,6 +11,13 @@ export interface Ambiente {
   SAIDA: 'excel' | 'db' | 'ambos';
   /** Arquivo do SQLite (usado na feature 3). */
   DB_PATH: string;
+  /**
+   * Ambiente de execução; "production" desliga o synchronize do banco.
+   * Repassado sem validação e só quando definido. Com o validate do
+   * @nestjs/config, só as chaves devolvidas aqui chegam ao ConfigService: sem
+   * isto, um NODE_ENV escrito no .env nunca seria visto.
+   */
+  NODE_ENV?: string;
 }
 
 // Padrões quando a variável não existe. HEADLESS=true e TIMEOUT=30000 são os
@@ -43,7 +50,7 @@ interface Regra<T> {
 
 const SO_DIGITOS = /^\d+$/;
 
-const REGRAS: { [K in keyof Ambiente]: Regra<Ambiente[K]> } = {
+const REGRAS: { [K in Exclude<keyof Ambiente, 'NODE_ENV'>]: Regra<Ambiente[K]> } = {
   HEADLESS: {
     esperado: 'true ou false',
     converter: (t) => (t === 'true' ? true : t === 'false' ? false : undefined),
@@ -81,7 +88,10 @@ export function validarAmbiente(env: Record<string, unknown>): Ambiente {
   const resultado: Partial<Record<keyof Ambiente, unknown>> = {};
   const erros: string[] = [];
 
-  for (const nome of Object.keys(REGRAS) as (keyof Ambiente)[]) {
+  const nodeEnv = texto(env, 'NODE_ENV');
+  if (nodeEnv !== undefined) resultado.NODE_ENV = nodeEnv;
+
+  for (const nome of Object.keys(REGRAS) as (keyof typeof REGRAS)[]) {
     const valor = texto(env, nome);
     if (valor === undefined) {
       resultado[nome] = PADROES[nome];

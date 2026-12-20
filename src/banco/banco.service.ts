@@ -1,0 +1,82 @@
+import { createHash } from 'node:crypto';
+import { mkdir } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { DataSource, In, type QueryDeepPartialEntity } from 'typeorm';
+import { Ambiente } from '../config/ambiente';
+import { Alvo } from '../scraper/alvo';
+import { ItemExtraido } from '../scraper/scraper.service';
+import { ItemColetado } from './item-coletado.entity';
+
+export interface ResultadoBanco {
+  novos: number;
+  atualizados: number;
+  /** Itens sem o campo-chave: sem chave não há como saber se já existem. */
+  ignorados: number;
+}
+
+/** Grava os itens coletados no SQLite, sem duplicar. */
+@Injectable()
+export class BancoService {
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly config: ConfigService<Ambiente, true>,
+  ) {}
+
+  async salvar(alvo: Alvo, itens: ItemExtraido[]): Promise<ResultadoBanco> {
+    await this.conectar();
+
+    // Um Map por hash: o mesmo item duas vezes no lote fica só com o último
+    // (o SQLite recusa atualizar a mesma linha duas vezes num comando só).
+    const porHash = new Map<string, QueryDeepPartialEntity<ItemColetado> & { hash: string }>();
+    let ignorados = 0;
+    const agora = new Date();
+    for (const item of itens) {
+      // A chave vira texto para o hash; um valor que não é texto vira JSON.
+      const valor = item.dados[alvo.campoChave];
+      const chave = typeof valor === 'string' ? valor : valor == null ? '' : JSON.stringify(valor);
+      if (chave === '') {
+        ignorados++;
+        continue;
+      }
+      const hash = hashDaChave(chave);
+      porHash.set(hash, {
+        alvo: alvo.nome,
+        urlOrigem: item.urlOrigem,
+        // O tipo do upsert não aceita um objeto genérico; dados é JSON comum.
+        dados: item.dados as QueryDeepPartialEntity<Record<string, unknown>>,
+        hash,
+        // Explícito porque, no TypeORM 1.1.4, o upsert não atualiza sozinho
+        // o @UpdateDateColumn quando a linha já existe.
+        atualizadoEm: agora,
+      });
+    }
+    const linhas = [...porHash.values()];
+
+    // Transação: a contagem dos que já existiam e a gravação veem o mesmo estado.
+    return this.dataSource.transaction(async (gerenciador) => {
+      const repositorio = gerenciador.getRepository(ItemColetado);
+      const existentes = await repositorio.count({
+        where: { alvo: alvo.nome, hash: In(linhas.map((linha) => linha.hash)) },
+      });
+      // upsert = INSERT ... ON CONFLICT (alvo, hash) DO UPDATE: cria o que é
+      // novo e atualiza o que já existe, num comando só.
+      await repositorio.upsert(linhas, { conflictPaths: ['alvo', 'hash'], skipUpdateIfNoValuesChanged: false });
+      return { novos: linhas.length - existentes, atualizados: existentes, ignorados };
+    });
+  }
+
+  /** Conecta na primeira gravação (manualInitialization em opcoesBanco). */
+  private async conectar(): Promise<void> {
+    if (this.dataSource.isInitialized) return;
+    const dbPath = this.config.get('DB_PATH', { infer: true });
+    if (dbPath !== ':memory:') await mkdir(dirname(dbPath), { recursive: true });
+    await this.dataSource.initialize();
+  }
+}
+
+/** SHA-256 em hex do valor do campo-chave (para livros, o link). */
+export function hashDaChave(chave: string): string {
+  return createHash('sha256').update(chave).digest('hex');
+}

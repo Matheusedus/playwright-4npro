@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { BancoService } from '../banco/banco.service';
 import { Command, CommandRunner, Option } from 'nest-commander';
 import { Ambiente } from '../config/ambiente';
 import { ExcelService } from '../saidas/excel.service';
@@ -23,6 +24,7 @@ export class ColetarCommand extends CommandRunner {
     private readonly config: ConfigService<Ambiente, true>,
     private readonly scraper: ScraperService,
     private readonly excel: ExcelService,
+    private readonly banco: BancoService,
   ) {
     super();
   }
@@ -44,6 +46,10 @@ export class ColetarCommand extends CommandRunner {
     ];
     if (saida === 'excel' || saida === 'ambos') {
       resumo.push(`  Excel: ${await this.excel.salvar(alvo, resultado.itens)}`);
+    }
+    if (saida === 'db' || saida === 'ambos') {
+      const { novos, atualizados } = await this.banco.salvar(alvo, resultado.itens);
+      resumo.push(`  Banco: ${novos} novos, ${atualizados} atualizados (${this.config.get('DB_PATH', { infer: true })})`);
     }
     resumo.push(`  Duração: ${((Date.now() - inicio) / 1000).toFixed(1)} s`);
     for (const linha of resumo) console.log(linha);
