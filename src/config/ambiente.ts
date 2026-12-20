@@ -34,23 +34,71 @@ function texto(env: Record<string, unknown>, nome: keyof Ambiente): string | und
   return limpo === '' ? undefined : limpo;
 }
 
+// Uma regra por variável: recebe o texto e devolve o valor convertido, ou
+// undefined quando o texto não serve. "esperado" vai para a mensagem de erro.
+interface Regra<T> {
+  esperado: string;
+  converter: (texto: string) => T | undefined;
+}
+
+const SO_DIGITOS = /^\d+$/;
+
+const REGRAS: { [K in keyof Ambiente]: Regra<Ambiente[K]> } = {
+  HEADLESS: {
+    esperado: 'true ou false',
+    converter: (t) => (t === 'true' ? true : t === 'false' ? false : undefined),
+  },
+  SLOW_MO: {
+    esperado: 'inteiro >= 0, em ms',
+    converter: (t) => (SO_DIGITOS.test(t) ? Number(t) : undefined),
+  },
+  TIMEOUT: {
+    esperado: 'inteiro > 0, em ms',
+    converter: (t) => (SO_DIGITOS.test(t) && Number(t) > 0 ? Number(t) : undefined),
+  },
+  SAIDA: {
+    esperado: 'excel, db ou ambos',
+    converter: (t) => (t === 'excel' || t === 'db' || t === 'ambos' ? t : undefined),
+  },
+  DB_PATH: {
+    esperado: 'caminho de arquivo',
+    converter: (t) => t,
+  },
+};
+
 /**
- * Converte as variáveis de ambiente na config tipada da app.
+ * Converte e valida as variáveis de ambiente na config tipada da app.
  *
  * É passada ao ConfigModule.forRoot({ validate }): o Nest chama esta função ao
  * iniciar, com o .env e as variáveis do processo juntos, e o que ela devolve é
  * o que o ConfigService entrega para o resto da app.
+ *
+ * Fail fast: variável ausente usa o padrão, mas variável presente e com valor
+ * errado derruba a inicialização. Trocar um erro de digitação por um padrão em
+ * silêncio esconderia o problema (ex.: HEADLESS=fasle rodaria sem janela).
  */
 export function validarAmbiente(env: Record<string, unknown>): Ambiente {
-  const headless = texto(env, 'HEADLESS');
-  const slowMo = texto(env, 'SLOW_MO');
-  const timeout = texto(env, 'TIMEOUT');
+  const resultado: Partial<Record<keyof Ambiente, unknown>> = {};
+  const erros: string[] = [];
 
-  return {
-    HEADLESS: headless === undefined ? PADROES.HEADLESS : headless === 'true',
-    SLOW_MO: slowMo === undefined ? PADROES.SLOW_MO : Number(slowMo),
-    TIMEOUT: timeout === undefined ? PADROES.TIMEOUT : Number(timeout),
-    SAIDA: (texto(env, 'SAIDA') as Ambiente['SAIDA'] | undefined) ?? PADROES.SAIDA,
-    DB_PATH: texto(env, 'DB_PATH') ?? PADROES.DB_PATH,
-  };
+  for (const nome of Object.keys(REGRAS) as (keyof Ambiente)[]) {
+    const valor = texto(env, nome);
+    if (valor === undefined) {
+      resultado[nome] = PADROES[nome];
+      continue;
+    }
+    const regra = REGRAS[nome] as Regra<unknown>;
+    const convertido = regra.converter(valor);
+    if (convertido === undefined) {
+      erros.push(`${nome}: valor inválido "${valor}" (esperado: ${regra.esperado})`);
+    } else {
+      resultado[nome] = convertido;
+    }
+  }
+
+  // Junta todos os erros numa mensagem só: quem corrige o .env vê tudo de uma vez.
+  if (erros.length > 0) {
+    throw new Error(`Configuração inválida no .env:\n  ${erros.join('\n  ')}`);
+  }
+  return resultado as Ambiente;
 }

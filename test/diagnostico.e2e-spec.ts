@@ -24,3 +24,14 @@ describe('npm run cli -- diagnostico', () => {
     expect(resultado.stdout).toMatch(/Chromium: \d+\.\d+\.\d+\.\d+/);
   });
 });
+
+describe('npm run cli -- diagnostico com .env inválido', () => {
+  it('BASE-03 falha na inicialização com a variável e o valor recebido, sem abrir o navegador', async () => {
+    const resultado = await rodarCli(['diagnostico'], { HEADLESS: 'talvez' });
+
+    expect(resultado.codigo).not.toBe(0);
+    expect(resultado.stderr).toContain('HEADLESS: valor inválido "talvez"');
+    // O comando nem chegou a rodar: nada da saída normal foi impressa.
+    expect(resultado.stdout).not.toContain('Chromium:');
+  });
+});

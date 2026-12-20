@@ -9,9 +9,20 @@ import { AppModule } from './app.module';
 // chama app.close(), que dispara os onModuleDestroy (é ali que o navegador fecha).
 async function bootstrap(): Promise<void> {
   await CommandFactory.run(AppModule, {
-    // Só avisos e erros: o log de inicialização do Nest poluiria a saída.
-    logger: ['error', 'warn'],
+    // Sem o logger do Nest: o log de inicialização poluiria a saída, e todo erro
+    // já chega ao .catch abaixo, que imprime só a mensagem (o logger do Nest
+    // repetiria o mesmo erro com o stack trace inteiro).
+    logger: false,
+    // Por padrão (abortOnError: true) o Nest, ao falhar na criação da app,
+    // registra o erro e chama process.exit(1) sozinho, e o .catch abaixo nunca
+    // rodaria. Com false, o erro (ex.: .env inválido) chega até nós.
+    abortOnError: false,
   });
 }
 
-void bootstrap();
+bootstrap().catch((erro: unknown) => {
+  console.error(erro instanceof Error ? erro.message : String(erro));
+  // exitCode em vez de process.exit(): o processo termina sozinho, depois que
+  // tudo o que estava pendente (como fechar o navegador) tiver terminado.
+  process.exitCode = 1;
+});
