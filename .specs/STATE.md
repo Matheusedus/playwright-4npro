@@ -10,6 +10,14 @@
 - **Date**: 2026-12-20
 - **Status**: active
 
+### AD-002
+- **Decision**: Nomes de coluna do banco e chaves do JSON `dados` em snake_case (`url_origem`, `criado_em`, `atualizado_em`, `nome_livro`); no TypeScript as propriedades seguem camelCase e o TypeORM as liga com `@Column({ name: '...' })`.
+- **Reason**: Pedido do usuário em 2026-12-20: "atualizado em e criado em e deletado em vamos deixar assim atualizado_em sem camelcase, snakecase acho melhor".
+- **Trade-off**: Cada coluna composta precisa do `name` explícito na entidade; a API da feature 4 decide se expõe os nomes da coluna ou da propriedade.
+- **Scope**: banco (feature 3) e o que for lido dele (feature 4)
+- **Date**: 2026-12-20
+- **Status**: active
+
 ## Testing
 
 > Do template oficial do Nest 12 (`@nestjs/schematics` 12, `application/files/ts`: `jest.config.ts`, script `test`) e de AD-001 - proposto em 2026-12-20 junto com as fatias de base-projeto.
