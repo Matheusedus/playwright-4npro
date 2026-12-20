@@ -78,4 +78,60 @@ describe('GET /itens', () => {
     expect(corpo.total).toBe(1);
     expect(corpo.itens.map((item: { alvo: string }) => item.alvo)).toEqual(['livros']);
   });
+
+  it.each(['', '?alvo=', '?alvo=%20', '?alvo=livros&alvo=livros'])(
+    'API-06 sem ?alvo= válido (%s) responde 400 com a lista de alvos',
+    async (query) => {
+      const resposta = await fetch(`${url}/itens${query}`);
+
+      expect(resposta.status).toBe(400);
+      expect(await resposta.json()).toEqual({ mensagem: 'Informe ?alvo=. Alvos disponíveis: livros' });
+    },
+  );
+
+  it.each(['filmes', 'toString'])('API-07 alvo desconhecido (%s) responde 404 com a lista de alvos', async (alvo) => {
+    const resposta = await fetch(`${url}/itens?alvo=${alvo}`);
+
+    expect(resposta.status).toBe(404);
+    expect(await resposta.json()).toEqual({ mensagem: `Alvo desconhecido: "${alvo}". Alvos disponíveis: livros` });
+  });
+
+  it('API-08 alvo existente sem nada coletado responde 200 com total 0 e itens vazios', async () => {
+    const resposta = await fetch(`${url}/itens?alvo=livros`);
+
+    expect(resposta.status).toBe(200);
+    expect(await resposta.json()).toEqual({ alvo: 'livros', total: 0, itens: [] });
+  });
+
+  it('API-09 limite e offset devolvem uma janela dos itens, com total contando todos', async () => {
+    await app!.get(BancoService).salvar(ALVOS.livros, Array.from({ length: 150 }, (_, i) => livro(i + 1)));
+    const titulos = (corpo: { itens: { dados: { titulo: string } }[] }) => corpo.itens.map((item) => item.dados.titulo);
+
+    const padrao = await (await fetch(`${url}/itens?alvo=livros`)).json();
+    expect(padrao.total).toBe(150);
+    expect(padrao.itens).toHaveLength(100);
+    expect(titulos(padrao)[0]).toBe('Livro 1');
+
+    const janela = await (await fetch(`${url}/itens?alvo=livros&limite=5&offset=10`)).json();
+    expect(janela.total).toBe(150);
+    expect(titulos(janela)).toEqual(['Livro 11', 'Livro 12', 'Livro 13', 'Livro 14', 'Livro 15']);
+
+    const fim = await (await fetch(`${url}/itens?alvo=livros&offset=140`)).json();
+    expect(fim.itens).toHaveLength(10);
+  });
+
+  it.each([
+    ['limite', '0', 'limite inválido: "0" (use um inteiro de 1 a 1000)'],
+    ['limite', '1001', 'limite inválido: "1001" (use um inteiro de 1 a 1000)'],
+    ['limite', 'abc', 'limite inválido: "abc" (use um inteiro de 1 a 1000)'],
+    ['limite', '2.5', 'limite inválido: "2.5" (use um inteiro de 1 a 1000)'],
+    ['offset', '-1', 'offset inválido: "-1" (use um inteiro maior ou igual a 0)'],
+    ['offset', 'x', 'offset inválido: "x" (use um inteiro maior ou igual a 0)'],
+  ])('API-10 %s=%s responde 400 com o valor e o que é aceito', async (nome, valor, mensagem) => {
+    const resposta = await fetch(`${url}/itens?alvo=livros&${nome}=${valor}`);
+
+    expect(resposta.status).toBe(400);
+    expect(await resposta.json()).toEqual({ mensagem });
+  });
 });
+
