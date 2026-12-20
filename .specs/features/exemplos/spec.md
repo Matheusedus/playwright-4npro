@@ -49,7 +49,7 @@ O objetivo principal do projeto é aprender o Playwright. Um scraper completo mi
 
 ## Answers
 
-- Q1 print do `navegar` em `prints/navegar.png`, página inteira, sobrescrito (recomendado): "ok para as recomendações, spec aprovada" - criteria EX-04
+- Q1 print do `navegar` em prints/navegar.png, página inteira, sobrescrito (recomendado): "ok para as recomendações, spec aprovada" - criteria EX-04
 - Q2 `navegar` usa a API direta `chromium.launch` → `newContext` → `newPage`; os outros usam o `PlaywrightService` (recomendado): "ok para as recomendações, spec aprovada" - criteria EX-05
 - Q3 headless/com janela pela variável `HEADLESS`, sem flag nova (recomendado): "ok para as recomendações, spec aprovada" - criteria EX-05
 - Q4 usuário e senha fixos `estudante` / `123456`, sem flags (recomendado): "ok para as recomendações, spec aprovada" - criteria EX-08, EX-13
@@ -82,10 +82,10 @@ O objetivo principal do projeto é aprender o Playwright. Um scraper completo mi
 **Acceptance Criteria**:
 
 1. **EX-03** WHEN o usuário roda `exemplo navegar` THEN the system SHALL abrir `https://books.toscrape.com/` e imprimir o título da página (`All products | Books to Scrape - Sandbox`).
-2. **EX-04** WHEN o usuário roda `exemplo navegar` THEN the system SHALL salvar um print da página inteira em `prints/navegar.png`, criando a pasta se ela não existir, e imprimir esse caminho.
+2. **EX-04** WHEN o usuário roda `exemplo navegar` THEN the system SHALL salvar um print da página inteira em prints/navegar.png, criando a pasta se ela não existir, e imprimir esse caminho.
 3. **EX-05** WHEN o usuário roda `exemplo navegar` THEN the system SHALL imprimir, na ordem, uma linha para o browser aberto (com o modo: `headless` ou `com janela`, conforme `HEADLESS`), uma para o contexto criado e uma para a página aberta.
 
-**Independent Test**: rodar `exemplo navegar` e abrir `prints/navegar.png`.
+**Independent Test**: rodar `exemplo navegar` e abrir prints/navegar.png.
 
 ---
 
