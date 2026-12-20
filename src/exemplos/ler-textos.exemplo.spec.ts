@@ -26,7 +26,7 @@ describe('exemplo ler-textos', () => {
 
   it('EX-14 responde a toda requisição com as fixtures, sem nada sair para a rede', async () => {
     const registro = novoRegistro();
-    modulo = await criarModuloExemplos({}, registro);
+    modulo = await criarModuloExemplos({ registro });
 
     await modulo.get(LerTextosExemplo).executar(() => undefined);
 

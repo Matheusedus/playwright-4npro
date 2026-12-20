@@ -30,7 +30,7 @@ describe('exemplo navegar', () => {
   });
 
   async function executar(headless = true): Promise<string[]> {
-    modulo = await criarModuloExemplos({}, undefined, { HEADLESS: headless });
+    modulo = await criarModuloExemplos({ ambiente: { HEADLESS: headless } });
     const { linhas, saida } = capturarSaida();
     await modulo.get(NavegarExemplo).executar(saida, (pagina) => instalarRotas(pagina).then(() => undefined));
     return linhas;

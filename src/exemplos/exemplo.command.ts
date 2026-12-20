@@ -1,4 +1,6 @@
 import { Command, CommandRunner } from 'nest-commander';
+import { ClicarPaginarExemplo } from './clicar-paginar.exemplo';
+import { ConteudoJsExemplo } from './conteudo-js.exemplo';
 import { Exemplo, NOMES_EXEMPLOS } from './exemplo';
 import { LerTextosExemplo } from './ler-textos.exemplo';
 import { NavegarExemplo } from './navegar.exemplo';
@@ -17,9 +19,14 @@ import { NavegarExemplo } from './navegar.exemplo';
 export class ExemploCommand extends CommandRunner {
   private readonly exemplos: Map<string, Exemplo>;
 
-  constructor(navegar: NavegarExemplo, lerTextos: LerTextosExemplo) {
+  constructor(
+    navegar: NavegarExemplo,
+    lerTextos: LerTextosExemplo,
+    clicarPaginar: ClicarPaginarExemplo,
+    conteudoJs: ConteudoJsExemplo,
+  ) {
     super();
-    this.exemplos = new Map([navegar, lerTextos].map((exemplo) => [exemplo.nome, exemplo]));
+    this.exemplos = new Map([navegar, lerTextos, clicarPaginar, conteudoJs].map((exemplo) => [exemplo.nome, exemplo]));
   }
 
   async run([nome]: string[]): Promise<void> {
