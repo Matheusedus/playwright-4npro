@@ -30,8 +30,8 @@ export class ColetarCommand extends CommandRunner {
   async run([nomeAlvo]: string[], opcoes: OpcoesColetar = {}): Promise<void> {
     const inicio = Date.now();
     const alvo = ALVOS[nomeAlvo];
-    // Sem --paginas, coleta 1 página: gentil com o site.
-    const paginas = Number(opcoes.paginas ?? '1');
+    // Validações antes de abrir o navegador: entrada errada falha na hora.
+    const paginas = validarPaginas(opcoes.paginas, alvo.maxPaginas);
     const saida = opcoes.saida ?? this.config.get('SAIDA', { infer: true });
 
     const resultado = await this.scraper.coletar(alvo, paginas);
@@ -60,4 +60,15 @@ export class ColetarCommand extends CommandRunner {
   lerPaginas(valor: string): string {
     return valor;
   }
+}
+
+/** Sem --paginas, coleta 1 página: gentil com o site. */
+function validarPaginas(valor: string | undefined, maximo: number): number {
+  const texto = valor ?? '1';
+  // Só dígitos: recusa "1.5", "-2", "abc" e "" (Number("") seria 0 e "1e1" seria 10).
+  const paginas = /^\d+$/.test(texto) ? Number(texto) : NaN;
+  if (!(paginas >= 1 && paginas <= maximo)) {
+    throw new Error(`--paginas inválido: "${texto}" (use um inteiro de 1 a ${maximo})`);
+  }
+  return paginas;
 }

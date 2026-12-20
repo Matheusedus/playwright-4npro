@@ -9,6 +9,7 @@ import { PlaywrightService } from '../src/playwright/playwright.service';
 const FIXTURES: Record<string, { arquivo: string; tipo: string }> = {
   'https://books.toscrape.com/': { arquivo: 'books-pagina-1.html', tipo: 'text/html; charset=utf-8' },
   'https://books.toscrape.com/catalogue/page-2.html': { arquivo: 'books-pagina-2.html', tipo: 'text/html; charset=utf-8' },
+  'https://books.toscrape.com/catalogue/page-50.html': { arquivo: 'books-pagina-50.html', tipo: 'text/html; charset=utf-8' },
   'https://quotes.toscrape.com/login': { arquivo: 'quotes-login.html', tipo: 'text/html; charset=utf-8' },
   'https://quotes.toscrape.com/': { arquivo: 'quotes-logado.html', tipo: 'text/html; charset=utf-8' },
   'https://quotes.toscrape.com/js/': { arquivo: 'quotes-js.html', tipo: 'text/html; charset=utf-8' },

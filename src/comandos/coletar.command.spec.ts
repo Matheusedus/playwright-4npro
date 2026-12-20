@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { TestingModule } from '@nestjs/testing';
 import { capturarConsole, criarModuloColeta } from '../../test/modulo-coleta';
+import { novoRegistro } from '../../test/rotas';
 import { ColetarCommand } from './coletar.command';
 
 describe('ColetarCommand', () => {
@@ -34,4 +35,18 @@ describe('ColetarCommand', () => {
     expect(saida.linhas).toContain('  Páginas lidas: 1');
     expect(saida.linhas).toContain('  Itens coletados: 20');
   });
+
+  it.each(['0', '51', 'abc', '1.5', '-2'])(
+    'COL-06 recusa --paginas=%s citando o valor e o máximo, sem abrir o navegador',
+    async (valor) => {
+      const registro = novoRegistro();
+      modulo = await criarModuloColeta({ registro });
+
+      await expect(modulo.get(ColetarCommand).run(['livros'], { paginas: valor, saida: 'excel' })).rejects.toThrow(
+        `--paginas inválido: "${valor}" (use um inteiro de 1 a 50)`,
+      );
+      // Nenhuma página foi pedida ao PlaywrightService: o navegador nem abriu.
+      expect(registro.paginas).toHaveLength(0);
+    },
+  );
 });
