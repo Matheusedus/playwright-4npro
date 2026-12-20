@@ -48,4 +48,27 @@ describe('ExcelService', () => {
     expect(aba.getRow(2).getCell(1).value).toBe('A Light in the Attic');
     expect(aba.getRow(3).getCell(1).value).toBe('Tipping the Velvet');
   });
+
+  it('COL-11 cabeçalho em negrito, 1ª linha congelada, largura pelo maior texto e preco/nota como números', async () => {
+    const caminho = await new ExcelService().salvar(ALVOS.livros, ITENS);
+
+    const aba = await ler(caminho);
+    for (let coluna = 1; coluna <= 5; coluna++) expect(aba.getRow(1).getCell(coluna).font?.bold).toBe(true);
+    expect(aba.views[0]).toMatchObject({ state: 'frozen', ySplit: 1 });
+    // Cada coluna cabe o maior texto dela, o cabeçalho incluído.
+    const textos: Record<string, string[]> = {
+      titulo: ['titulo', 'A Light in the Attic', 'Tipping the Velvet'],
+      preco: ['preco', '51.77', '53.74'],
+      disponibilidade: ['disponibilidade', 'In stock', 'In stock'],
+      nota: ['nota', '3', '1'],
+      link: ['link', ITENS[0].dados.link as string, ITENS[1].dados.link as string],
+    };
+    ALVOS.livros.campos.forEach((campo, i) => {
+      const maior = Math.max(...textos[campo.nome].map((texto) => texto.length));
+      expect(aba.getColumn(i + 1).width).toBeGreaterThanOrEqual(maior);
+    });
+    // Números de verdade, para a planilha somar e ordenar.
+    expect(aba.getRow(2).getCell(2).value).toBe(51.77);
+    expect(aba.getRow(2).getCell(4).value).toBe(3);
+  });
 });

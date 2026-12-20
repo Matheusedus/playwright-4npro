@@ -13,7 +13,7 @@
   Where: `src/scraper/scraper.service.ts`, `src/comandos/coletar.command.ts`, `test/rotas.ts` (fixture `books-pagina-50.html`), `test/coletar.e2e-spec.ts`
 - [x] **S3** Banco SQLite sem duplicar: entidade, `opcoesBanco`, `BancoService` com upsert, `NODE_ENV` na config - COL-12, COL-13, COL-14, COL-16
   Where: `package.json` (`@nestjs/typeorm`, `typeorm`, `better-sqlite3`), `src/banco/*`, `src/config/ambiente.ts`, testes `src/banco/*.spec.ts`
-- [ ] **S4** Opções e resumo do comando: alvo desconhecido, `--saida`, formatação do Excel, resumo completo - COL-07, COL-11, COL-15, COL-17
+- [x] **S4** Opções e resumo do comando: alvo desconhecido, `--saida`, formatação do Excel, resumo completo - COL-07, COL-11, COL-15, COL-17
   Where: `src/comandos/coletar.command.ts`, `src/saidas/excel.service.ts`, testes `src/comandos/coletar.command.spec.ts`, `test/coletar.e2e-spec.ts`
 - [ ] **S5** Falhas: itens que não aparecem, falha no meio, saída que falha, navegador fechado - COL-18, COL-19, COL-20, COL-21
   Where: `src/scraper/scraper.service.ts`, `src/comandos/coletar.command.ts` e seus testes

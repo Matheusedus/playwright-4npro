@@ -49,4 +49,57 @@ describe('ColetarCommand', () => {
       expect(registro.paginas).toHaveLength(0);
     },
   );
+
+  it('COL-07 recusa um alvo desconhecido listando os alvos disponíveis, sem abrir o navegador', async () => {
+    const registro = novoRegistro();
+    modulo = await criarModuloColeta({ registro });
+
+    await expect(modulo.get(ColetarCommand).run(['filmes'], {})).rejects.toThrow(
+      'Alvo desconhecido: "filmes". Alvos disponíveis: livros',
+    );
+    expect(registro.paginas).toHaveLength(0);
+  });
+
+  it('COL-15 --saida=excel vence SAIDA=db do .env', async () => {
+    modulo = await criarModuloColeta({ ambiente: { SAIDA: 'db' } });
+
+    await modulo.get(ColetarCommand).run(['livros'], { saida: 'excel' });
+
+    expect(saida.linhas.some((linha) => linha.startsWith('  Excel: exports/livros_'))).toBe(true);
+    expect(saida.linhas.some((linha) => linha.startsWith('  Banco:'))).toBe(false);
+  });
+
+  it('COL-15 sem --saida usa SAIDA do .env', async () => {
+    modulo = await criarModuloColeta({ ambiente: { SAIDA: 'db', DB_PATH: join(pasta, 'teste.sqlite') } });
+
+    await modulo.get(ColetarCommand).run(['livros'], {});
+
+    expect(saida.linhas.some((linha) => linha.startsWith('  Banco:'))).toBe(true);
+    expect(saida.linhas.some((linha) => linha.startsWith('  Excel:'))).toBe(false);
+  });
+
+  it('COL-15 recusa --saida fora de excel, db e ambos, sem abrir o navegador', async () => {
+    const registro = novoRegistro();
+    modulo = await criarModuloColeta({ registro });
+
+    await expect(modulo.get(ColetarCommand).run(['livros'], { saida: 'csv' })).rejects.toThrow(
+      '--saida inválida: "csv" (use excel, db ou ambos)',
+    );
+    expect(registro.paginas).toHaveLength(0);
+  });
+
+  it('COL-17 imprime o resumo com alvo, páginas, itens, novos e atualizados, Excel e duração', async () => {
+    const dbPath = join(pasta, 'teste.sqlite');
+    modulo = await criarModuloColeta({ ambiente: { DB_PATH: dbPath } });
+
+    await modulo.get(ColetarCommand).run(['livros'], { saida: 'ambos', paginas: '2' });
+
+    expect(saida.linhas[0]).toBe('Resumo da coleta');
+    expect(saida.linhas).toContain('  Alvo: livros');
+    expect(saida.linhas).toContain('  Páginas lidas: 2');
+    expect(saida.linhas).toContain('  Itens coletados: 40');
+    expect(saida.linhas).toContain(`  Banco: 40 novos, 0 atualizados (${dbPath})`);
+    expect(saida.linhas.some((linha) => /^ {2}Excel: exports\/livros_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.xlsx$/.test(linha))).toBe(true);
+    expect(saida.linhas.some((linha) => /^ {2}Duração: \d+\.\d s$/.test(linha))).toBe(true);
+  });
 });

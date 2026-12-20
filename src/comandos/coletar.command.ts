@@ -31,10 +31,15 @@ export class ColetarCommand extends CommandRunner {
 
   async run([nomeAlvo]: string[], opcoes: OpcoesColetar = {}): Promise<void> {
     const inicio = Date.now();
-    const alvo = ALVOS[nomeAlvo];
     // Validações antes de abrir o navegador: entrada errada falha na hora.
+    // Object.hasOwn e não ALVOS[nome]: "toString" não é um alvo.
+    if (!Object.hasOwn(ALVOS, nomeAlvo)) {
+      throw new Error(`Alvo desconhecido: "${nomeAlvo}". Alvos disponíveis: ${Object.keys(ALVOS).join(', ')}`);
+    }
+    const alvo = ALVOS[nomeAlvo];
     const paginas = validarPaginas(opcoes.paginas, alvo.maxPaginas);
-    const saida = opcoes.saida ?? this.config.get('SAIDA', { infer: true });
+    // --saida vence o .env: a opção da linha de comando é a escolha mais recente.
+    const saida = validarSaida(opcoes.saida ?? this.config.get('SAIDA', { infer: true }));
 
     const resultado = await this.scraper.coletar(alvo, paginas);
 
@@ -48,8 +53,12 @@ export class ColetarCommand extends CommandRunner {
       resumo.push(`  Excel: ${await this.excel.salvar(alvo, resultado.itens)}`);
     }
     if (saida === 'db' || saida === 'ambos') {
-      const { novos, atualizados } = await this.banco.salvar(alvo, resultado.itens);
-      resumo.push(`  Banco: ${novos} novos, ${atualizados} atualizados (${this.config.get('DB_PATH', { infer: true })})`);
+      const { novos, atualizados, ignorados } = await this.banco.salvar(alvo, resultado.itens);
+      // Os ignorados só aparecem quando há algum, para não poluir o caso comum.
+      const semChave = ignorados > 0 ? `, ${ignorados} ignorados (sem ${alvo.campoChave})` : '';
+      resumo.push(
+        `  Banco: ${novos} novos, ${atualizados} atualizados${semChave} (${this.config.get('DB_PATH', { infer: true })})`,
+      );
     }
     resumo.push(`  Duração: ${((Date.now() - inicio) / 1000).toFixed(1)} s`);
     for (const linha of resumo) console.log(linha);
@@ -77,4 +86,13 @@ function validarPaginas(valor: string | undefined, maximo: number): number {
     throw new Error(`--paginas inválido: "${texto}" (use um inteiro de 1 a ${maximo})`);
   }
   return paginas;
+}
+
+const SAIDAS = ['excel', 'db', 'ambos'] as const;
+
+function validarSaida(valor: string): Ambiente['SAIDA'] {
+  if (!(SAIDAS as readonly string[]).includes(valor)) {
+    throw new Error(`--saida inválida: "${valor}" (use excel, db ou ambos)`);
+  }
+  return valor as Ambiente['SAIDA'];
 }

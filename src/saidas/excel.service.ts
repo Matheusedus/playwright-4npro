@@ -22,6 +22,21 @@ export class ExcelService {
     aba.columns = alvo.campos.map((campo) => ({ header: campo.nome, key: campo.nome }));
     for (const item of itens) aba.addRow(item.dados);
 
+    // Cabeçalho em negrito e congelado: ao rolar 1000 linhas, os nomes das
+    // colunas continuam visíveis.
+    aba.getRow(1).font = { bold: true };
+    aba.views = [{ state: 'frozen', ySplit: 1 }];
+    // O ExcelJS não ajusta a largura sozinho (o Excel faz isso só ao abrir e
+    // dar duplo clique). Largura = maior texto da coluna, cabeçalho incluído,
+    // +2 de folga.
+    for (const coluna of aba.columns) {
+      let maior = 0;
+      coluna.eachCell?.({ includeEmpty: false }, (celula) => {
+        maior = Math.max(maior, String(celula.text).length);
+      });
+      coluna.width = maior + 2;
+    }
+
     await planilha.xlsx.writeFile(caminho);
     return caminho;
   }
