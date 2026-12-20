@@ -7,7 +7,7 @@
 
 ## Slices
 
-- [ ] **S1** `coletar livros` de ponta a ponta com 1 página e saída Excel: tipos do alvo, `ALVOS.livros`, `extrairItens`, `ScraperService`, `ExcelService`, `ColetarCommand` - COL-01, COL-05, COL-09, COL-10
+- [x] **S1** `coletar livros` de ponta a ponta com 1 página e saída Excel: tipos do alvo, `ALVOS.livros`, `extrairItens`, `ScraperService`, `ExcelService`, `ColetarCommand` - COL-01, COL-05, COL-09, COL-10
   Where: `package.json` (`exceljs`), `src/scraper/{alvo,alvos,extrair,scraper.service,scraper.module}.ts`, `src/saidas/excel.service.ts`, `src/comandos/coletar.command.ts`, `src/app.module.ts`, `.gitignore` (`exports/`, `data/`), testes `src/scraper/*.spec.ts`, `src/saidas/excel.service.spec.ts`
 - [ ] **S2** Paginação: link absoluto, N páginas, fim do site e limite de `--paginas` - COL-02, COL-03, COL-04, COL-06
   Where: `src/scraper/scraper.service.ts`, `src/comandos/coletar.command.ts`, `test/rotas.ts` (fixture `books-pagina-50.html`), `test/coletar.e2e-spec.ts`

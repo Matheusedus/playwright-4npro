@@ -4,6 +4,7 @@ import { DiagnosticoCommand } from './comandos/diagnostico.command';
 import { validarAmbiente } from './config/ambiente';
 import { ExemplosModule } from './exemplos/exemplos.module';
 import { PlaywrightModule } from './playwright/playwright.module';
+import { ScraperModule } from './scraper/scraper.module';
 
 // Módulo raiz: é o que o src/cli.ts entrega ao nest-commander.
 @Module({
@@ -14,6 +15,7 @@ import { PlaywrightModule } from './playwright/playwright.module';
     ConfigModule.forRoot({ isGlobal: true, validate: validarAmbiente }),
     PlaywrightModule,
     ExemplosModule,
+    ScraperModule,
   ],
   // Comandos do nest-commander são providers comuns: o Nest os cria e injeta
   // as dependências, e o nest-commander os registra pelo decorator @Command.

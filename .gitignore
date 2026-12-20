@@ -12,3 +12,7 @@ __pycache__/
 
 # Prints gerados pelo exemplo navegar (refeitos a cada execução)
 prints/
+
+# Saídas do comando coletar (planilhas e banco SQLite gerados a cada coleta)
+exports/
+data/

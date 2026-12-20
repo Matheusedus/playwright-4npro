@@ -1,0 +1,63 @@
+import { ConfigService } from '@nestjs/config';
+import { Command, CommandRunner, Option } from 'nest-commander';
+import { Ambiente } from '../config/ambiente';
+import { ExcelService } from '../saidas/excel.service';
+import { ALVOS } from '../scraper/alvos';
+import { ScraperService } from '../scraper/scraper.service';
+
+interface OpcoesColetar {
+  saida?: string;
+  paginas?: string;
+}
+
+/**
+ * `npm run cli -- coletar <alvo> [--saida=excel|db|ambos] [--paginas=N]`
+ */
+@Command({
+  name: 'coletar',
+  arguments: '<alvo>',
+  description: `Coleta um alvo (${Object.keys(ALVOS).join(', ')}) e salva em Excel e/ou SQLite`,
+})
+export class ColetarCommand extends CommandRunner {
+  constructor(
+    private readonly config: ConfigService<Ambiente, true>,
+    private readonly scraper: ScraperService,
+    private readonly excel: ExcelService,
+  ) {
+    super();
+  }
+
+  async run([nomeAlvo]: string[], opcoes: OpcoesColetar = {}): Promise<void> {
+    const inicio = Date.now();
+    const alvo = ALVOS[nomeAlvo];
+    // Sem --paginas, coleta 1 página: gentil com o site.
+    const paginas = Number(opcoes.paginas ?? '1');
+    const saida = opcoes.saida ?? this.config.get('SAIDA', { infer: true });
+
+    const resultado = await this.scraper.coletar(alvo, paginas);
+
+    const resumo = [
+      'Resumo da coleta',
+      `  Alvo: ${alvo.nome}`,
+      `  Páginas lidas: ${resultado.paginasLidas}`,
+      `  Itens coletados: ${resultado.itens.length}`,
+    ];
+    if (saida === 'excel' || saida === 'ambos') {
+      resumo.push(`  Excel: ${await this.excel.salvar(alvo, resultado.itens)}`);
+    }
+    resumo.push(`  Duração: ${((Date.now() - inicio) / 1000).toFixed(1)} s`);
+    for (const linha of resumo) console.log(linha);
+  }
+
+  // O nest-commander chama o método do @Option com o texto da opção; aqui ele
+  // é devolvido cru, e a validação fica no run, num lugar só.
+  @Option({ flags: '--saida <saida>', description: 'excel, db ou ambos (padrão: SAIDA do .env)' })
+  lerSaida(valor: string): string {
+    return valor;
+  }
+
+  @Option({ flags: '--paginas <n>', description: 'quantas páginas coletar (padrão: 1)' })
+  lerPaginas(valor: string): string {
+    return valor;
+  }
+}
