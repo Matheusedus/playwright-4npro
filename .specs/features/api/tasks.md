@@ -28,5 +28,5 @@ Proof: `bash test/conferir-api.sh | grep -x 'total=40 links=40'`
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** Verifier at HEAD 510dda8 (sem screens: nenhum critério cita captura)
 **Walked:** n/a - sem tela
