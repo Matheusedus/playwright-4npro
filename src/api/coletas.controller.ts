@@ -82,9 +82,12 @@ function validarCorpo(corpo: unknown, cabecalhos: Record<string, string | undefi
 }
 
 function corpoInvalido(recebido: string): BadRequestException {
-  return new BadRequestException({
-    mensagem: `Corpo inválido: envie um objeto JSON com paginas e/ou saida (recebido: ${recebido})`,
-  });
+  return new BadRequestException({ mensagem: mensagemCorpoInvalido(recebido) });
+}
+
+// Exportada para o CorpoJsonFilter, que responde o JSON quebrado com o mesmo texto.
+export function mensagemCorpoInvalido(recebido: string): string {
+  return `Corpo inválido: envie um objeto JSON com paginas e/ou saida (recebido: ${recebido})`;
 }
 
 // snake_case, como o GET /itens e as colunas do banco (AD-002).

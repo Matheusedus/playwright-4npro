@@ -150,6 +150,10 @@ describe('POST /coletas/:alvo', () => {
     ['uma chave desconhecida', 'application/json', '{"pagnas":50}'],
     ['urlencoded (curl -d sem Content-Type)', 'application/x-www-form-urlencoded', '{"paginas":2}'],
     ['texto', 'text/plain', 'paginas=2'],
+    // Estes três o Express recusa antes do controller, ao ler o JSON.
+    ['JSON quebrado', 'application/json', '{"paginas":'],
+    ['null', 'application/json', 'null'],
+    ['uma string JSON', 'application/json', '"abc"'],
   ])('API-19 corpo com %s responde 400, sem abrir o navegador', async (_nome, tipo, corpo) => {
     await subir();
 

@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_FILTER } from '@nestjs/core';
 import { BancoModule } from '../banco/banco.module';
 import { validarAmbiente } from '../config/ambiente';
 import { ScraperModule } from '../scraper/scraper.module';
 import { ColetasController } from './coletas.controller';
+import { CorpoJsonFilter } from './corpo-json.filter';
 import { ItensController } from './itens.controller';
 
 /**
@@ -14,6 +16,10 @@ import { ItensController } from './itens.controller';
  */
 // Exportado para os testes montarem a mesma API com config e navegador de teste.
 export const CONTROLLERS_API = [ItensController, ColetasController];
+// APP_FILTER registra o filtro como global, mas pela injeção de dependências
+// do módulo (e não por app.useGlobalFilters no main.ts): assim os testes, que
+// montam o módulo sem o main.ts, ganham o mesmo filtro.
+export const PROVIDERS_API = [{ provide: APP_FILTER, useClass: CorpoJsonFilter }];
 
 @Module({
   imports: [
@@ -26,5 +32,6 @@ export const CONTROLLERS_API = [ItensController, ColetasController];
     BancoModule,
   ],
   controllers: CONTROLLERS_API,
+  providers: PROVIDERS_API,
 })
 export class ApiModule {}

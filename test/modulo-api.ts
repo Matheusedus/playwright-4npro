@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { CONTROLLERS_API } from '../src/api/api.module';
+import { CONTROLLERS_API, PROVIDERS_API } from '../src/api/api.module';
 import { BancoModule } from '../src/banco/banco.module';
 import { Ambiente, validarAmbiente } from '../src/config/ambiente';
 import { PlaywrightService } from '../src/playwright/playwright.service';
@@ -35,6 +35,7 @@ export async function criarModuloApi({ rotas = {}, registro, ambiente }: OpcoesM
       BancoModule,
     ],
     controllers: CONTROLLERS_API,
+    providers: PROVIDERS_API,
   })
     .overrideProvider(PlaywrightService)
     .useClass(servicoComRotas(rotas, registro))
