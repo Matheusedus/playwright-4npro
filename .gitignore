@@ -1,0 +1,11 @@
+# Dependências e saída do build (regeneráveis com npm install / npm run build)
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Configuração local de cada máquina; o modelo versionado é o .env.example
+.env
+
+# Cache do Python gerado pelos scripts da skill
+__pycache__/

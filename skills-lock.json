@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "tlc-spec-driven": {
+      "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
+      "computedHash": "fe5980f0b4acb14ea0ad21f848cefdaac1d63cf945869f473b98802f3adf068a",
+      "skillPath": "packages/skills-catalog/skills/(development)/tlc-spec-driven/SKILL.md",
+      "source": "tech-leads-club/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
