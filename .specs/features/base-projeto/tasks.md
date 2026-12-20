@@ -7,7 +7,7 @@
 
 ## Slices
 
-- [ ] **S1** `npm run cli -- diagnostico` de ponta a ponta com a config padrão: projeto Nest 12, `validarAmbiente` com padrões, `PlaywrightService` abrindo e fechando o Chromium, comando e `cli.ts` - BASE-01, BASE-05, BASE-07, BASE-10
+- [x] **S1** `npm run cli -- diagnostico` de ponta a ponta com a config padrão: projeto Nest 12, `validarAmbiente` com padrões, `PlaywrightService` abrindo e fechando o Chromium, comando e `cli.ts` - BASE-01, BASE-05, BASE-07, BASE-10
   Where: `package.json`, `tsconfig*.json`, `nest-cli.json`, `jest.config.ts`, `.oxlintrc.json`, `.gitignore`, `.env.example`, `src/config/ambiente.ts`, `src/app.module.ts`, `src/playwright/*`, `src/comandos/diagnostico.command.ts`, `src/cli.ts`, testes `src/config/ambiente.spec.ts`, `src/playwright/playwright.service.spec.ts`, `test/diagnostico.e2e-spec.ts`
 - [ ] **S2** Valores do `.env` aplicados e valor inválido barrado na inicialização - BASE-02, BASE-03
   Where: `src/config/ambiente.ts`, `src/config/ambiente.spec.ts`, `test/diagnostico.e2e-spec.ts` (BASE-03 pela CLI real)
