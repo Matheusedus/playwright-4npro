@@ -24,6 +24,10 @@ export interface OpcoesRotas {
   loginFalha?: boolean;
   /** Toda requisição falha como se não houvesse internet. */
   semRede?: boolean;
+  /** Só estas URLs falham como se não houvesse internet (o resto responde normal). */
+  semRedePara?: string[];
+  /** A página de login abre, mas o envio (POST /login) falha como se a rede caísse. */
+  semRedeNoEnvioDoLogin?: boolean;
 }
 
 /** O que a página pediu e o que a rota respondeu, para o teste conferir. */
@@ -36,10 +40,12 @@ export interface RegistroRotas {
   daRede: string[];
   /** Corpo de cada POST /login, como o navegador enviou (ex.: "username=...&password=..."). */
   formulariosLogin: string[];
+  /** Cada página que recebeu as rotas, para o teste conferir se foi fechada. */
+  paginas: Page[];
 }
 
 export function novoRegistro(): RegistroRotas {
-  return { pedidas: [], atendidas: [], daRede: [], formulariosLogin: [] };
+  return { pedidas: [], atendidas: [], daRede: [], formulariosLogin: [], paginas: [] };
 }
 
 /**
@@ -54,6 +60,7 @@ export async function instalarRotas(
   opcoes: OpcoesRotas = {},
   registro: RegistroRotas = novoRegistro(),
 ): Promise<RegistroRotas> {
+  registro.paginas.push(pagina);
   // O evento 'request' vê tudo o que a página pede, até o que escapasse da rota.
   pagina.on('request', (requisicao) => registro.pedidas.push(requisicao.url()));
   // Toda resposta que a página recebe e que não saiu da nossa rota veio da rede.
@@ -67,10 +74,13 @@ export async function instalarRotas(
     const requisicao = rota.request();
     registro.atendidas.push(requisicao.url());
 
-    if (opcoes.semRede) return rota.abort('internetdisconnected');
+    if (opcoes.semRede || opcoes.semRedePara?.includes(requisicao.url())) {
+      return rota.abort('internetdisconnected');
+    }
 
     if (requisicao.url() === 'https://quotes.toscrape.com/login' && requisicao.method() === 'POST') {
       registro.formulariosLogin.push(requisicao.postData() ?? '');
+      if (opcoes.semRedeNoEnvioDoLogin) return rota.abort('internetdisconnected');
       if (opcoes.loginFalha) {
         return rota.fulfill({ contentType: 'text/html; charset=utf-8', body: lerFixture('quotes-login-erro.html') });
       }
