@@ -38,6 +38,8 @@ export interface OpcoesRotas {
   semRedeNoEnvioDoLogin?: boolean;
   /** HTML que substitui a fixture destas URLs (ex.: uma página sem os itens). */
   corpos?: Record<string, string>;
+  /** A 1ª página dos livros só responde quando esta promessa resolver (coleta "em andamento"). */
+  segurar?: Promise<void>;
 }
 
 /** O que a página pediu e o que a rota respondeu, para o teste conferir. */
@@ -102,6 +104,8 @@ export async function instalarRotas(
         body: '<meta http-equiv="refresh" content="0;url=https://quotes.toscrape.com/">',
       });
     }
+
+    if (opcoes.segurar && requisicao.url() === 'https://books.toscrape.com/') await opcoes.segurar;
 
     const corpo = opcoes.corpos?.[requisicao.url()];
     if (corpo !== undefined) return rota.fulfill({ contentType: 'text/html; charset=utf-8', body: corpo });

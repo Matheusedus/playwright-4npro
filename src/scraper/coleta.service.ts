@@ -4,6 +4,7 @@ import { BancoService } from '../banco/banco.service';
 import { Ambiente } from '../config/ambiente';
 import { primeiraLinha } from '../exemplos/exemplo';
 import { ExcelService } from '../saidas/excel.service';
+import { Alvo } from './alvo';
 import { ALVOS } from './alvos';
 import { ScraperService } from './scraper.service';
 
@@ -34,6 +35,7 @@ export interface ResumoColeta {
 // código HTTP pela classe (400, 404) sem comparar textos.
 export class AlvoDesconhecidoError extends Error {}
 export class EntradaInvalidaError extends Error {}
+export class ColetaEmAndamentoError extends Error {}
 
 /**
  * A regra do "coletar": validar, coletar, gravar em cada saída e resumir.
@@ -44,6 +46,14 @@ export class EntradaInvalidaError extends Error {}
  */
 @Injectable()
 export class ColetaService {
+  /**
+   * Alvos com coleta rodando agora. Duas coletas do mesmo alvo ao mesmo tempo
+   * gravariam os mesmos itens em paralelo e pesariam no site em dobro.
+   * Vale para este processo: CLI e API juntas não se enxergam (o UNIQUE do
+   * banco continua impedindo duplicata).
+   */
+  private readonly emAndamento = new Set<string>();
+
   constructor(
     private readonly config: ConfigService<Ambiente, true>,
     private readonly scraper: ScraperService,
@@ -66,6 +76,20 @@ export class ColetaService {
     // A saída pedida vence o .env: é a escolha mais recente.
     const saida = validarSaida(comoTexto(entrada.saida) ?? this.config.get('SAIDA', { infer: true }));
 
+    // Conferir e marcar sem await entre os dois: dois pedidos nunca passam juntos.
+    if (this.emAndamento.has(alvo.nome)) {
+      throw new ColetaEmAndamentoError(`Já existe uma coleta de ${alvo.nome} em andamento`);
+    }
+    this.emAndamento.add(alvo.nome);
+    try {
+      return await this.coletarESalvar(alvo, paginas, saida, inicio);
+    } finally {
+      // Com sucesso ou falha, o alvo fica livre para a próxima coleta.
+      this.emAndamento.delete(alvo.nome);
+    }
+  }
+
+  private async coletarESalvar(alvo: Alvo, paginas: number, saida: Ambiente['SAIDA'], inicio: number): Promise<ResumoColeta> {
     const resultado = await this.scraper.coletar(alvo, paginas);
     const resumo: ResumoColeta = {
       alvo: alvo.nome,

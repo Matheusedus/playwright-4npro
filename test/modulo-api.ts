@@ -29,7 +29,7 @@ export async function criarModuloApi({ rotas = {}, registro, ambiente }: OpcoesM
       ConfigModule.forRoot({
         isGlobal: true,
         ignoreEnvFile: true,
-        validate: () => ({ ...validarAmbiente({}), TIMEOUT: 5000, ...ambiente }),
+        validate: () => ({ ...validarAmbiente({}), TIMEOUT: 5000, SINAIS_PELO_NEST: true, ...ambiente }),
       }),
       ScraperModule,
       BancoModule,

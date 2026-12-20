@@ -17,6 +17,10 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(ApiModule, { logger: false, abortOnError: false });
   // Depois de montada, a app volta a registrar erros e avisos (ex.: um 500).
   app.useLogger(['error', 'warn']);
+  // Ctrl+C (SIGINT) ou SIGTERM: o Nest roda os hooks de encerramento (fecha o
+  // Chromium e o banco) e sai. useProcessExit: sai com código 0; sem ele o Nest
+  // reenviaria o sinal ao processo, que morreria "por sinal".
+  app.enableShutdownHooks(['SIGINT', 'SIGTERM'], { useProcessExit: true });
 
   const porta = app.get<ConfigService<Ambiente, true>>(ConfigService).get('PORT', { infer: true });
   // 127.0.0.1: só esta máquina acessa a API. Sem autenticação, abrir para a

@@ -20,6 +20,11 @@ export interface Ambiente {
    * isto, um NODE_ENV escrito no .env nunca seria visto.
    */
   NODE_ENV?: string;
+  /**
+   * Interno, nunca lido do .env: true só no servidor HTTP (ApiModule). Diz ao
+   * PlaywrightService que quem trata Ctrl+C/SIGTERM é o Nest, e não o Playwright.
+   */
+  SINAIS_PELO_NEST?: boolean;
 }
 
 // Padrões quando a variável não existe. HEADLESS=true e TIMEOUT=30000 são os
@@ -53,7 +58,7 @@ interface Regra<T> {
 
 const SO_DIGITOS = /^\d+$/;
 
-const REGRAS: { [K in Exclude<keyof Ambiente, 'NODE_ENV'>]: Regra<Ambiente[K]> } = {
+const REGRAS: { [K in Exclude<keyof Ambiente, 'NODE_ENV' | 'SINAIS_PELO_NEST'>]: Regra<Ambiente[K]> } = {
   HEADLESS: {
     esperado: 'true ou false',
     converter: (t) => (t === 'true' ? true : t === 'false' ? false : undefined),

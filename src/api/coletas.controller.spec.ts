@@ -160,4 +160,35 @@ describe('POST /coletas/:alvo', () => {
     expect(resultado.mensagem).toMatch(/^Corpo inválido: envie um objeto JSON com paginas e\/ou saida \(recebido: .*\)$/);
     expect(registro.paginas).toHaveLength(0);
   });
+
+  it('API-16 um 2º POST do mesmo alvo durante a coleta responde 409, sem abrir outra página; API-17 depois do fim aceita', async () => {
+    let soltar!: () => void;
+    const segurar = new Promise<void>((resolve) => (soltar = resolve));
+    await subir({ rotas: { segurar } });
+
+    const primeira = postJson('/coletas/livros', { saida: 'db' });
+    // Espera a 1ª coleta chegar ao site (presa na rota): ela está em andamento.
+    while (!registro.pedidas.includes('https://books.toscrape.com/')) await new Promise((r) => setTimeout(r, 20));
+
+    const segunda = await postJson('/coletas/livros', { saida: 'db' });
+    expect(segunda.status).toBe(409);
+    expect(await segunda.json()).toEqual({ mensagem: 'Já existe uma coleta de livros em andamento' });
+    expect(registro.paginas).toHaveLength(1);
+
+    soltar();
+    expect((await primeira).status).toBe(201);
+    const terceira = await postJson('/coletas/livros', { saida: 'db' });
+    expect(terceira.status).toBe(201);
+  });
+
+  it('API-17 depois de uma coleta que falhou, um novo POST do mesmo alvo é aceito', async () => {
+    await subir({ rotas: { semRede: true } });
+
+    expect((await postJson('/coletas/livros', { saida: 'db' })).status).toBe(502);
+    const depois = await postJson('/coletas/livros', { saida: 'db' });
+
+    expect(depois.status).not.toBe(409);
+    expect(registro.paginas).toHaveLength(2);
+  });
 });
+

@@ -67,10 +67,19 @@ export class PlaywrightService implements OnModuleDestroy {
     // A promessa é criada de forma síncrona: não há um "await" entre conferir e
     // atribuir, então um segundo pedido sempre encontra a promessa do primeiro.
     if (!this.lancamento) {
+      // Por padrão o Playwright trata Ctrl+C/SIGTERM sozinho: fecha o navegador
+      // e chama process.exit(130). Na CLI é isso que queremos (um Ctrl+C no
+      // meio de uma coleta não deixa Chromium órfão). No servidor quem trata é
+      // o Nest (enableShutdownHooks), que fecha tudo na ordem e sai com 0; os
+      // dois juntos disputariam o encerramento.
+      const sinaisDoPlaywright = this.config.get('SINAIS_PELO_NEST', { infer: true }) !== true;
       this.lancamento = chromium
         .launch({
           headless: this.config.get('HEADLESS', { infer: true }),
           slowMo: this.config.get('SLOW_MO', { infer: true }),
+          handleSIGINT: sinaisDoPlaywright,
+          handleSIGTERM: sinaisDoPlaywright,
+          handleSIGHUP: sinaisDoPlaywright,
         })
         .then((navegador) => {
           this.aberto = navegador;

@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Headers,
   HttpException,
@@ -11,6 +12,7 @@ import {
 } from '@nestjs/common';
 import {
   AlvoDesconhecidoError,
+  ColetaEmAndamentoError,
   ColetaService,
   EntradaColeta,
   EntradaInvalidaError,
@@ -44,6 +46,8 @@ export class ColetasController {
       // à exceção faz dele o corpo da resposta.
       if (erro instanceof AlvoDesconhecidoError) throw new NotFoundException({ mensagem: erro.message });
       if (erro instanceof EntradaInvalidaError) throw new BadRequestException({ mensagem: erro.message });
+      // 409 Conflict: o pedido é válido, mas conflita com o estado atual.
+      if (erro instanceof ColetaEmAndamentoError) throw new ConflictException({ mensagem: erro.message });
       throw erro;
     }
     const resposta = paraResposta(resumo);

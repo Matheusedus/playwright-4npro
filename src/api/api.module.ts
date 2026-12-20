@@ -16,7 +16,15 @@ import { ItensController } from './itens.controller';
 export const CONTROLLERS_API = [ItensController, ColetasController];
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true, validate: validarAmbiente }), ScraperModule, BancoModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      // A mesma validação da CLI, mais a marca de que aqui o Nest trata os sinais.
+      validate: (env) => ({ ...validarAmbiente(env), SINAIS_PELO_NEST: true }),
+    }),
+    ScraperModule,
+    BancoModule,
+  ],
   controllers: CONTROLLERS_API,
 })
 export class ApiModule {}
