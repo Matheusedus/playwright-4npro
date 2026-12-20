@@ -1,0 +1,12 @@
+import { Module } from '@nestjs/common';
+import { PlaywrightModule } from '../playwright/playwright.module';
+import { ExemploCommand } from './exemplo.command';
+import { LerTextosExemplo } from './ler-textos.exemplo';
+
+// Agrupa os exemplos e o comando que os roda. Importa o PlaywrightModule para
+// poder injetar o PlaywrightService (que esse módulo exporta).
+@Module({
+  imports: [PlaywrightModule],
+  providers: [ExemploCommand, LerTextosExemplo],
+})
+export class ExemplosModule {}
