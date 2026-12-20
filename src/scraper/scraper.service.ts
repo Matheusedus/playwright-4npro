@@ -41,6 +41,18 @@ export class ScraperService {
     // A URL em uso a cada passo: é a que o erro vai citar.
     let urlAtual = alvo.url;
     try {
+      // Gancho para sites que pedem um passo antes (login, aceitar cookies...).
+      // Roda antes de abrir a url do alvo, na mesma página: o que ele deixar
+      // (cookies de sessão, por exemplo) vale para a coleta.
+      if (alvo.antes) {
+        try {
+          await alvo.antes(pagina);
+        } catch (erro) {
+          urlAtual = pagina.url();
+          throw new Error(`Falha no gancho antes: ${primeiraLinha(erro)}`);
+        }
+      }
+      urlAtual = alvo.url;
       await abrir(pagina, alvo.url);
 
       for (let i = 1; i <= paginas; i++) {

@@ -17,7 +17,7 @@
   Where: `src/comandos/coletar.command.ts`, `src/saidas/excel.service.ts`, testes `src/comandos/coletar.command.spec.ts`, `test/coletar.e2e-spec.ts`
 - [x] **S5** Falhas: itens que não aparecem, falha no meio, saída que falha, navegador fechado - COL-18, COL-19, COL-20, COL-21
   Where: `src/scraper/scraper.service.ts`, `src/comandos/coletar.command.ts` e seus testes
-- [ ] **S6** Gancho `antes` e item sem link - COL-08, COL-22
+- [x] **S6** Gancho `antes` e item sem link - COL-08, COL-22
   Where: `src/scraper/scraper.service.ts`, `src/banco/banco.service.ts`, testes com um alvo de teste que faz login nas fixtures
 
 ## Checks

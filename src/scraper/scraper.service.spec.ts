@@ -1,5 +1,8 @@
 import { TestingModule } from '@nestjs/testing';
 import { criarModuloColeta } from '../../test/modulo-coleta';
+import { novoRegistro, paginaComDoisSemLink } from '../../test/rotas';
+import { abrir } from '../exemplos/exemplo';
+import { Alvo } from './alvo';
 import { ALVOS } from './alvos';
 import { ScraperService } from './scraper.service';
 
@@ -94,6 +97,53 @@ describe('ScraperService', () => {
     expect(resultado.paginasLidas).toBe(1);
     expect(resultado.erro?.url).toBe('https://books.toscrape.com/catalogue/page-2.html');
     expect(resultado.erro?.mensagem).toContain('Não foi possível abrir https://books.toscrape.com/catalogue/page-2.html');
+  });
+
+  it('COL-08 executa o gancho antes com a página, antes de abrir a url do alvo', async () => {
+    const registro = novoRegistro();
+    modulo = await criarModuloColeta({ registro });
+    // Alvo de teste: passa pela página de login (uma fixture) antes dos livros.
+    let urlNoGancho = '';
+    const alvo: Alvo = {
+      ...ALVOS.livros,
+      antes: async (pagina) => {
+        await abrir(pagina, 'https://quotes.toscrape.com/login');
+        urlNoGancho = pagina.url();
+      },
+    };
+
+    const resultado = await modulo.get(ScraperService).coletar(alvo, 1);
+
+    expect(urlNoGancho).toBe('https://quotes.toscrape.com/login');
+    const login = registro.pedidas.indexOf('https://quotes.toscrape.com/login');
+    const livros = registro.pedidas.indexOf('https://books.toscrape.com/');
+    expect(login).toBeGreaterThanOrEqual(0);
+    expect(login).toBeLessThan(livros);
+    expect(resultado.itens).toHaveLength(20);
+  });
+
+  it('COL-08 se o gancho antes falha, a coleta para com o motivo e não abre a url do alvo', async () => {
+    const registro = novoRegistro();
+    modulo = await criarModuloColeta({ registro });
+    const alvo: Alvo = {
+      ...ALVOS.livros,
+      antes: () => Promise.reject(new Error('cookie de sessão ausente')),
+    };
+
+    const resultado = await modulo.get(ScraperService).coletar(alvo, 1);
+
+    expect(resultado.erro?.mensagem).toBe('Falha no gancho antes: cookie de sessão ausente');
+    expect(resultado.itens).toHaveLength(0);
+    expect(registro.pedidas).not.toContain('https://books.toscrape.com/');
+  });
+
+  it('COL-22 um livro sem href volta com o link vazio, para as saídas decidirem', async () => {
+    modulo = await criarModuloColeta({ rotas: { corpos: { 'https://books.toscrape.com/': paginaComDoisSemLink() } } });
+
+    const { itens } = await modulo.get(ScraperService).coletar(ALVOS.livros, 1);
+
+    expect(itens).toHaveLength(20);
+    expect(itens.filter((item) => item.dados.link === '')).toHaveLength(2);
   });
 });
 

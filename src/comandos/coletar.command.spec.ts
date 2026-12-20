@@ -2,9 +2,11 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { TestingModule } from '@nestjs/testing';
+import { Workbook } from 'exceljs';
 import type { Browser } from 'playwright';
+import { DataSource } from 'typeorm';
 import { capturarConsole, criarModuloColeta } from '../../test/modulo-coleta';
-import { novoRegistro } from '../../test/rotas';
+import { novoRegistro, paginaComDoisSemLink } from '../../test/rotas';
 import { ColetarCommand } from './coletar.command';
 
 describe('ColetarCommand', () => {
@@ -168,6 +170,24 @@ describe('ColetarCommand', () => {
     await modulo.close();
     modulo = undefined;
     expect(navegador?.isConnected()).toBe(false);
+  });
+
+  it('COL-22 itens sem link ficam fora do banco, contam como ignorados e continuam no Excel', async () => {
+    const dbPath = join(pasta, 'teste.sqlite');
+    modulo = await criarModuloColeta({
+      ambiente: { DB_PATH: dbPath },
+      rotas: { corpos: { 'https://books.toscrape.com/': paginaComDoisSemLink() } },
+    });
+
+    await modulo.get(ColetarCommand).run(['livros'], { saida: 'ambos' });
+
+    expect(saida.linhas).toContain(`  Banco: 18 novos, 0 atualizados, 2 ignorados (sem link) (${dbPath})`);
+    expect(await modulo.get(DataSource).query('SELECT COUNT(*) AS total FROM itens_coletados')).toEqual([{ total: 18 }]);
+    const [arquivo] = readdirSync(join(pasta, 'exports'));
+    const planilha = new Workbook();
+    await planilha.xlsx.readFile(join(pasta, 'exports', arquivo));
+    // Cabeçalho + 20 livros: o Excel guarda tudo o que foi coletado.
+    expect(planilha.getWorksheet('livros')!.rowCount).toBe(21);
   });
 });
 

@@ -20,6 +20,13 @@ export function lerFixture(arquivo: string): string {
   return readFileSync(join(__dirname, 'fixtures', arquivo), 'utf-8');
 }
 
+/** A página 1 dos livros com os 2 primeiros links sem href (para COL-22). */
+export function paginaComDoisSemLink(): string {
+  return lerFixture('books-pagina-1.html')
+    .replace('<h3><a href="catalogue/a-light-in-the-attic_1000/index.html"', '<h3><a')
+    .replace('<h3><a href="catalogue/tipping-the-velvet_999/index.html"', '<h3><a');
+}
+
 export interface OpcoesRotas {
   /** POST /login responde com a página de erro em vez de logar. */
   loginFalha?: boolean;
