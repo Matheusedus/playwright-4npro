@@ -98,6 +98,20 @@ describe('BancoService', () => {
     expect(await sql('SELECT COUNT(*) AS total FROM itens_coletados')).toEqual([{ total: 40 }]);
   });
 
+  it('COL-13 duas coletas em processos separados (cada uma com a sua conexão) também não duplicam', async () => {
+    const dbPath = join(pasta, 'banco.sqlite');
+    const quarenta = Array.from({ length: 40 }, (_, i) => livro(i + 1));
+    // Como duas execuções da CLI: a 2ª abre o arquivo do zero, sem nada em memória.
+    const primeira = await criar({ DB_PATH: dbPath });
+    await primeira.get(BancoService).salvar(ALVOS.livros, quarenta);
+    await primeira.close();
+
+    const segunda = await criar({ DB_PATH: dbPath });
+    expect(await segunda.get(BancoService).salvar(ALVOS.livros, quarenta)).toEqual({ novos: 0, atualizados: 40, ignorados: 0 });
+
+    expect(await sql('SELECT COUNT(*) AS total FROM itens_coletados')).toEqual([{ total: 40 }]);
+  });
+
   it('COL-14 usa como hash o SHA-256 do link', async () => {
     const m = await criar();
 

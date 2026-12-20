@@ -60,9 +60,19 @@ export class BancoService {
       const existentes = await repositorio.count({
         where: { alvo: alvo.nome, hash: In(linhas.map((linha) => linha.hash)) },
       });
-      // upsert = INSERT ... ON CONFLICT (alvo, hash) DO UPDATE: cria o que é
+      // Upsert = INSERT ... ON CONFLICT (alvo, hash) DO UPDATE: cria o que é
       // novo e atualiza o que já existe, num comando só.
-      await repositorio.upsert(linhas, { conflictPaths: ['alvo', 'hash'], skipUpdateIfNoValuesChanged: false });
+      // Query builder em vez de repositorio.upsert: depois do upsert o TypeORM
+      // relê as linhas pelo último id inserido do SQLite; quando todas já
+      // existiam, num processo novo esse id é 0 e ele lança "entity id is not
+      // set". updateEntity(false) pula essa releitura (não usamos o retorno).
+      await repositorio
+        .createQueryBuilder()
+        .insert()
+        .values(linhas)
+        .orUpdate(['url_origem', 'dados', 'atualizado_em'], ['alvo', 'hash'])
+        .updateEntity(false)
+        .execute();
       return { novos: linhas.length - existentes, atualizados: existentes, ignorados };
     });
   }
