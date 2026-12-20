@@ -13,6 +13,7 @@ describe('validarAmbiente', () => {
       TIMEOUT: 30000,
       SAIDA: 'ambos',
       DB_PATH: 'data/coletas.sqlite',
+      PORT: 3000,
     });
   });
 
@@ -25,6 +26,7 @@ describe('validarAmbiente', () => {
         TIMEOUT: '10000',
         SAIDA: 'excel',
         DB_PATH: 'tmp/x.sqlite',
+        PORT: '8080',
       }),
     ).toStrictEqual({
       HEADLESS: false,
@@ -32,6 +34,7 @@ describe('validarAmbiente', () => {
       TIMEOUT: 10000,
       SAIDA: 'excel',
       DB_PATH: 'tmp/x.sqlite',
+      PORT: 8080,
     });
   });
 

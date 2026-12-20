@@ -14,7 +14,7 @@ const TS_NODE = join(RAIZ, 'node_modules', '.bin', 'ts-node');
 
 // As variáveis que a app lê. Elas são removidas do ambiente herdado para que
 // cada teste diga explicitamente o que a CLI vai receber.
-const VARIAVEIS_DA_APP = ['HEADLESS', 'SLOW_MO', 'TIMEOUT', 'SAIDA', 'DB_PATH'];
+const VARIAVEIS_DA_APP = ['HEADLESS', 'SLOW_MO', 'TIMEOUT', 'SAIDA', 'DB_PATH', 'PORT'];
 
 // Roda a CLI de verdade, num processo separado, como `npm run cli -- <args>`.
 // Um processo próprio é a única forma de conferir o código de saída e de provar

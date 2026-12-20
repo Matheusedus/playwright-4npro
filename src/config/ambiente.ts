@@ -11,6 +11,8 @@ export interface Ambiente {
   SAIDA: 'excel' | 'db' | 'ambos';
   /** Arquivo do SQLite (usado na feature 3). */
   DB_PATH: string;
+  /** Porta do servidor HTTP (npm run start, feature 4). */
+  PORT: number;
   /**
    * Ambiente de execução; "production" desliga o synchronize do banco.
    * Repassado sem validação e só quando definido. Com o validate do
@@ -29,6 +31,7 @@ const PADROES: Ambiente = {
   TIMEOUT: 30000,
   SAIDA: 'ambos',
   DB_PATH: 'data/coletas.sqlite',
+  PORT: 3000,
 };
 
 // Lê uma variável como texto; ausente ou só espaços conta como "não definida".
@@ -70,6 +73,12 @@ const REGRAS: { [K in Exclude<keyof Ambiente, 'NODE_ENV'>]: Regra<Ambiente[K]> }
   DB_PATH: {
     esperado: 'caminho de arquivo',
     converter: (t) => t,
+  },
+  PORT: {
+    esperado: 'inteiro de 1 a 65535',
+    // Porta 0 seria "qualquer porta livre": o servidor subiria num endereço
+    // que ninguém sabe qual é. Acima de 65535 não existe porta TCP.
+    converter: (t) => (SO_DIGITOS.test(t) && Number(t) >= 1 && Number(t) <= 65535 ? Number(t) : undefined),
   },
 };
 

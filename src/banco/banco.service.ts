@@ -19,6 +19,8 @@ export interface ResultadoBanco {
 /** Grava os itens coletados no SQLite, sem duplicar. */
 @Injectable()
 export class BancoService {
+  private conexao?: Promise<void>;
+
   constructor(
     private readonly dataSource: DataSource,
     private readonly config: ConfigService<Ambiente, true>,
@@ -77,8 +79,40 @@ export class BancoService {
     });
   }
 
-  /** Conecta na primeira gravação (manualInitialization em opcoesBanco). */
-  private async conectar(): Promise<void> {
+  /**
+   * Itens de um alvo, em ordem de id, numa janela de `limite` itens a partir
+   * de `offset`. `total` conta todos os itens do alvo, não só os da janela.
+   */
+  async listar(alvo: string, limite: number, offset: number): Promise<{ total: number; itens: ItemColetado[] }> {
+    await this.conectar();
+    // O where por alvo é o que garante que um alvo nunca vê itens de outro.
+    const [itens, total] = await this.dataSource.getRepository(ItemColetado).findAndCount({
+      where: { alvo },
+      order: { id: 'ASC' },
+      take: limite,
+      skip: offset,
+    });
+    return { total, itens };
+  }
+
+  /**
+   * Conecta no primeiro uso (manualInitialization em opcoesBanco).
+   *
+   * Na API dois pedidos podem chegar antes de a conexão abrir. Chamar
+   * initialize() duas vezes dá erro ("already connected"), e isInitialized
+   * fica true antes de o synchronize criar a tabela. Por isso a promessa é
+   * guardada e todos esperam a mesma; se falhar, é descartada para o próximo
+   * pedido tentar de novo.
+   */
+  private conectar(): Promise<void> {
+    this.conexao ??= this.abrirConexao().catch((erro: unknown) => {
+      this.conexao = undefined;
+      throw erro;
+    });
+    return this.conexao;
+  }
+
+  private async abrirConexao(): Promise<void> {
     if (this.dataSource.isInitialized) return;
     const dbPath = this.config.get('DB_PATH', { infer: true });
     if (dbPath !== ':memory:') await mkdir(dirname(dbPath), { recursive: true });
