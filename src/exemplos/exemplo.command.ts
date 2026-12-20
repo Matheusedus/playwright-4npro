@@ -3,6 +3,7 @@ import { ClicarPaginarExemplo } from './clicar-paginar.exemplo';
 import { ConteudoJsExemplo } from './conteudo-js.exemplo';
 import { Exemplo, NOMES_EXEMPLOS } from './exemplo';
 import { LerTextosExemplo } from './ler-textos.exemplo';
+import { LoginExemplo } from './login.exemplo';
 import { NavegarExemplo } from './navegar.exemplo';
 
 /**
@@ -23,10 +24,11 @@ export class ExemploCommand extends CommandRunner {
     navegar: NavegarExemplo,
     lerTextos: LerTextosExemplo,
     clicarPaginar: ClicarPaginarExemplo,
+    login: LoginExemplo,
     conteudoJs: ConteudoJsExemplo,
   ) {
     super();
-    this.exemplos = new Map([navegar, lerTextos, clicarPaginar, conteudoJs].map((exemplo) => [exemplo.nome, exemplo]));
+    this.exemplos = new Map([navegar, lerTextos, clicarPaginar, login, conteudoJs].map((exemplo) => [exemplo.nome, exemplo]));
   }
 
   async run([nome]: string[]): Promise<void> {

@@ -13,7 +13,7 @@
   Where: `src/exemplos/navegar.exemplo.ts`, `.gitignore`, teste `src/exemplos/navegar.exemplo.spec.ts`
 - [x] **S3** `exemplo clicar-paginar` e `exemplo conteudo-js` - EX-07, EX-10
   Where: `src/exemplos/{clicar-paginar,conteudo-js}.exemplo.ts`, `src/exemplos/buscar-html.ts`, testes `*.exemplo.spec.ts`
-- [ ] **S4** `exemplo login`: sucesso e falha - EX-08, EX-09, EX-13
+- [x] **S4** `exemplo login`: sucesso e falha - EX-08, EX-09, EX-13
   Where: `src/exemplos/login.exemplo.ts`, teste `src/exemplos/login.exemplo.spec.ts`
 - [ ] **S5** Falha de rede em cada exemplo: mensagem com a URL e navegador fechado - EX-11, EX-12
   Where: os 5 `*.exemplo.ts` e seus testes (`instalarRotas` com `semRede`)

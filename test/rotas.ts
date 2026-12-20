@@ -34,10 +34,12 @@ export interface RegistroRotas {
   atendidas: string[];
   /** Respostas que não vieram da rota, ou seja, vieram da rede. Deve ficar vazio. */
   daRede: string[];
+  /** Corpo de cada POST /login, como o navegador enviou (ex.: "username=...&password=..."). */
+  formulariosLogin: string[];
 }
 
 export function novoRegistro(): RegistroRotas {
-  return { pedidas: [], atendidas: [], daRede: [] };
+  return { pedidas: [], atendidas: [], daRede: [], formulariosLogin: [] };
 }
 
 /**
@@ -68,6 +70,7 @@ export async function instalarRotas(
     if (opcoes.semRede) return rota.abort('internetdisconnected');
 
     if (requisicao.url() === 'https://quotes.toscrape.com/login' && requisicao.method() === 'POST') {
+      registro.formulariosLogin.push(requisicao.postData() ?? '');
       if (opcoes.loginFalha) {
         return rota.fulfill({ contentType: 'text/html; charset=utf-8', body: lerFixture('quotes-login-erro.html') });
       }

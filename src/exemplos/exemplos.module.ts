@@ -5,6 +5,7 @@ import { ClicarPaginarExemplo } from './clicar-paginar.exemplo';
 import { ConteudoJsExemplo } from './conteudo-js.exemplo';
 import { ExemploCommand } from './exemplo.command';
 import { LerTextosExemplo } from './ler-textos.exemplo';
+import { LoginExemplo } from './login.exemplo';
 import { NavegarExemplo } from './navegar.exemplo';
 
 // Agrupa os exemplos e o comando que os roda. Importa o PlaywrightModule para
@@ -16,6 +17,7 @@ import { NavegarExemplo } from './navegar.exemplo';
     NavegarExemplo,
     LerTextosExemplo,
     ClicarPaginarExemplo,
+    LoginExemplo,
     ConteudoJsExemplo,
     buscarHtmlProvider,
   ],
