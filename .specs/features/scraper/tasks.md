@@ -33,5 +33,5 @@ Proof: `rm -f data/conferencia2.sqlite && DB_PATH=data/conferencia2.sqlite npm r
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** Verifier at HEAD 7bae5e86ae05abb4ab7a61ddcc3c85d742443e3c (sem screens: nenhum critério cita captura) - returned PASS
 **Walked:** n/a - sem tela
