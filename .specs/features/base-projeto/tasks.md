@@ -2,7 +2,7 @@
 
 **Approved**: 2026-12-20 - user: "ok para as recomendações, tarefas aprovadas"
 **Slice gate**: `npm test`
-**Run all**: `npm test -- --verbose 2>&1`
+**Run all**: `npm test --silent -- --json 2>/dev/null` (Jest 30 não lista os testes com `--verbose` fora de um terminal; o JSON traz o nome de cada um)
 **Build**: `npm run build; npx tsc --noEmit -p tsconfig.json; npm run lint; npm test`
 
 ## Slices
