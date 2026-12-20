@@ -40,5 +40,5 @@ Proof: `npm run cli -- exemplo conteudo-js | grep -F 'Playwright: 10 citações'
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** Verifier at HEAD 376b8de82f6ce7581699b0c6d98d3b92fe62199e (sem screens: nenhum critério cita captura) - returned PASS
 **Walked:** n/a - sem tela
