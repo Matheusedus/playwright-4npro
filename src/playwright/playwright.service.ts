@@ -57,8 +57,10 @@ export class PlaywrightService implements OnModuleDestroy {
     this.lancamento = undefined;
     this.aberto = undefined;
     if (!lancamento) return;
-    const navegador = await lancamento;
-    await navegador.close();
+    // Se o lançamento falhou não há navegador para fechar; o erro já foi
+    // entregue a quem pediu a página, então aqui ele é só ignorado.
+    const navegador = await lancamento.catch(() => undefined);
+    await navegador?.close();
   }
 
   private obterNavegador(): Promise<Browser> {
@@ -81,8 +83,25 @@ export class PlaywrightService implements OnModuleDestroy {
             }
           });
           return navegador;
+        })
+        .catch((erro: unknown) => {
+          // Descarta a promessa que falhou, para o próximo pedido tentar de novo.
+          this.lancamento = undefined;
+          throw traduzirErroDeLancamento(erro);
         });
     }
     return this.lancamento;
   }
+}
+
+// O erro do Playwright quando o navegador não foi baixado começa com
+// "browserType.launch: Executable doesn't exist at ..." e sugere
+// `npx playwright install` (todos os navegadores). Trocamos por uma mensagem
+// que diz exatamente o comando deste projeto, que só usa o Chromium.
+function traduzirErroDeLancamento(erro: unknown): unknown {
+  if (erro instanceof Error && erro.message.includes("Executable doesn't exist")) {
+    const original = erro.message.split('\n')[0];
+    return new Error(`Chromium não encontrado. Rode: npx playwright install chromium\n(${original})`);
+  }
+  return erro;
 }

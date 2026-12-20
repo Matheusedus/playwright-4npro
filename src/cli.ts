@@ -17,6 +17,14 @@ async function bootstrap(): Promise<void> {
     // registra o erro e chama process.exit(1) sozinho, e o .catch abaixo nunca
     // rodaria. Com false, o erro (ex.: .env inválido) chega até nós.
     abortOnError: false,
+    // Erro lançado dentro de um comando. O padrão do nest-commander só escreve
+    // o erro no stderr e o processo sai com código 0, como se tivesse dado certo.
+    serviceErrorHandler: (erro: Error) => {
+      console.error(erro.message);
+      // exitCode, não process.exit(): o CommandFactory.run ainda vai chamar
+      // app.close() (e fechar o navegador) antes de o processo terminar.
+      process.exitCode = 1;
+    },
   });
 }
 

@@ -5,6 +5,8 @@ export interface ResultadoCli {
   codigo: number;
   stdout: string;
   stderr: string;
+  /** true quando o processo não terminou sozinho e foi morto pelo timeout. */
+  encerradoPorTimeout: boolean;
 }
 
 const RAIZ = join(__dirname, '..');
@@ -29,7 +31,7 @@ export function rodarCli(args: string[], env: Record<string, string> = {}): Prom
       { cwd: RAIZ, env: { ...herdado, ...env }, timeout: 45000 },
       (erro, stdout, stderr) => {
         const codigo = erro ? (typeof erro.code === 'number' ? erro.code : -1) : 0;
-        resolve({ codigo, stdout, stderr });
+        resolve({ codigo, stdout, stderr, encerradoPorTimeout: erro?.killed === true });
       },
     );
   });

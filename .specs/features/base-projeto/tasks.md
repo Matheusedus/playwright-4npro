@@ -13,7 +13,7 @@
   Where: `src/config/ambiente.ts`, `src/config/ambiente.spec.ts`, `test/diagnostico.e2e-spec.ts` (BASE-03 pela CLI real)
 - [x] **S3** Ciclo de vida do navegador: nada aberto antes do pedido, um só lançamento para pedidos simultâneos, destroy sem navegador - BASE-04, BASE-06, BASE-08
   Where: `src/playwright/playwright.service.ts`, `src/playwright/playwright.service.spec.ts`
-- [ ] **S4** Falhas da CLI: Chromium ausente com instrução de instalação, código de saída 1, navegador fechado em sucesso e erro - BASE-09, BASE-11, BASE-12
+- [x] **S4** Falhas da CLI: Chromium ausente com instrução de instalação, código de saída 1, navegador fechado em sucesso e erro - BASE-09, BASE-11, BASE-12
   Where: `src/playwright/playwright.service.ts`, `src/cli.ts`, `test/diagnostico.e2e-spec.ts` (`PLAYWRIGHT_BROWSERS_PATH` numa pasta vazia, processo filho)
 
 ## Handoff
