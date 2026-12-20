@@ -22,6 +22,9 @@ export class PlaywrightService implements OnModuleDestroy {
   // chegam juntos esperam o mesmo lançamento em vez de abrir dois navegadores.
   private lancamento?: Promise<Browser>;
   private aberto?: Browser;
+  // Ligado no início do onModuleDestroy. Depois disso nenhum navegador novo
+  // pode abrir: ninguém mais o fecharia e o processo ficaria preso.
+  private encerrando = false;
 
   // ConfigService<Ambiente, true>: o "true" diz que a config já foi validada,
   // então get() devolve o tipo certo (boolean, number) e nunca undefined.
@@ -34,6 +37,7 @@ export class PlaywrightService implements OnModuleDestroy {
 
   /** Abre o navegador se preciso e devolve uma aba nova, num contexto novo. */
   async novaPagina(): Promise<Page> {
+    if (this.encerrando) throw new Error('PlaywrightService encerrado: a app está fechando');
     const navegador = await this.obterNavegador();
     const contexto = await navegador.newContext();
     const pagina = await contexto.newPage();
@@ -48,6 +52,7 @@ export class PlaywrightService implements OnModuleDestroy {
    * que garantimos que nenhum Chromium fica aberto depois que a CLI termina.
    */
   async onModuleDestroy(): Promise<void> {
+    this.encerrando = true;
     const lancamento = this.lancamento;
     this.lancamento = undefined;
     this.aberto = undefined;
@@ -67,6 +72,14 @@ export class PlaywrightService implements OnModuleDestroy {
         })
         .then((navegador) => {
           this.aberto = navegador;
+          // Se o Chromium cair (ou for fechado por fora), esquecemos este
+          // navegador: o próximo pedido abre outro em vez de usar um morto.
+          navegador.on('disconnected', () => {
+            if (this.aberto === navegador) {
+              this.aberto = undefined;
+              this.lancamento = undefined;
+            }
+          });
           return navegador;
         });
     }

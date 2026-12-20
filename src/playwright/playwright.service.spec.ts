@@ -90,4 +90,45 @@ describe('PlaywrightService', () => {
 
     expect(navegador?.isConnected()).toBe(false);
   });
+
+  it('BASE-07 recusa novas páginas depois que o módulo começou a fechar, sem abrir navegador', async () => {
+    modulo = await criarModulo();
+    const service = modulo.get(PlaywrightService);
+    await modulo.close();
+    modulo = undefined;
+
+    // Um pedido que chega tarde não pode abrir um Chromium que ninguém mais fecharia.
+    await expect(service.novaPagina()).rejects.toThrow('PlaywrightService encerrado');
+    expect(service.navegador).toBeUndefined();
+  });
+
+  it('BASE-04 não abre navegador enquanto nenhuma página foi pedida', async () => {
+    modulo = await criarModulo();
+    // init() roda os hooks de inicialização (onModuleInit etc.): mesmo com a app
+    // pronta, o navegador só deve abrir no primeiro pedido.
+    await modulo.init();
+
+    expect(modulo.get(PlaywrightService).navegador).toBeUndefined();
+  });
+
+  it('BASE-06 abre um navegador só quando duas páginas são pedidas ao mesmo tempo', async () => {
+    modulo = await criarModulo();
+    const service = modulo.get(PlaywrightService);
+
+    // Promise.all dispara os dois pedidos sem esperar o primeiro terminar.
+    const [primeira, segunda] = await Promise.all([service.novaPagina(), service.novaPagina()]);
+
+    // Se tivessem sido abertos dois navegadores, cada página apontaria para um.
+    expect(primeira.context().browser()).toBe(segunda.context().browser());
+    expect(primeira.context().browser()).toBe(service.navegador);
+  });
+
+  it('BASE-08 fecha sem erro e sem abrir navegador quando nenhuma página foi pedida', async () => {
+    modulo = await criarModulo();
+    const service = modulo.get(PlaywrightService);
+
+    await expect(modulo.close()).resolves.toBeUndefined();
+    modulo = undefined;
+    expect(service.navegador).toBeUndefined();
+  });
 });
