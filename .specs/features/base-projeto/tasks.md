@@ -19,5 +19,5 @@
 ## Handoff
 
 **Settled mid-build:** versionar `.specs/` e a skill (`.claude/`, `skills-lock.json`) no git - user: "ok para as recomendações, tarefas aprovadas"
-**Dispatched:** Verifier at HEAD 41e5d552e78e349d912040dd5c239e6df2b4a485 (sem screens: nenhum critério cita captura) - returned PASS
+**Dispatched:** Verifier at HEAD ae5581806fcdc3e11fab8f5a18cf7ca87b7c637c (reescrito de 41e5d55, mesma árvore) (sem screens: nenhum critério cita captura) - returned PASS
 **Walked:** n/a - sem tela
