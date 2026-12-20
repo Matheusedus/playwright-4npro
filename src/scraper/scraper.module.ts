@@ -3,11 +3,14 @@ import { BancoModule } from '../banco/banco.module';
 import { ColetarCommand } from '../comandos/coletar.command';
 import { PlaywrightModule } from '../playwright/playwright.module';
 import { ExcelService } from '../saidas/excel.service';
+import { ColetaService } from './coleta.service';
 import { ScraperService } from './scraper.service';
 
-// Tudo o que o comando coletar usa: o scraper, as saídas e o próprio comando.
+// Tudo o que a coleta usa: o scraper, as saídas, a regra (ColetaService,
+// exportada para a API) e o comando da CLI.
 @Module({
   imports: [PlaywrightModule, BancoModule],
-  providers: [ScraperService, ExcelService, ColetarCommand],
+  providers: [ScraperService, ExcelService, ColetaService, ColetarCommand],
+  exports: [ColetaService],
 })
 export class ScraperModule {}
