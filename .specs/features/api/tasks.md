@@ -15,7 +15,7 @@
   Where: `src/scraper/{coleta.service,scraper.module}.ts`, `src/comandos/coletar.command.ts`, `src/api/coletas.controller.ts`, testes `src/scraper/coleta.service.spec.ts`, `src/api/coletas.controller.spec.ts` (os testes COL-* da CLI continuam iguais)
 - [x] **S4** Trava por alvo e encerramento: 409, nova coleta depois do fim, sinais do Playwright desligados no servidor, código 0 no SIGINT/SIGTERM sem Chromium sobrando - API-16, API-17, API-18
   Where: `src/scraper/coleta.service.ts`, `src/playwright/playwright.service.ts`, `src/config/ambiente.ts` (`SINAIS_PELO_NEST`), `test/rotas.ts` (`segurar`), testes `src/api/coletas.controller.spec.ts`, `test/servidor.e2e-spec.ts`
-- [ ] **S5** README em português e o teste que confere o que ele cita - DOC-01, DOC-02, DOC-03
+- [x] **S5** README em português e o teste que confere o que ele cita - DOC-01, DOC-02, DOC-03
   Where: `README.md`, `test/readme.spec.ts`
 
 ## Checks
