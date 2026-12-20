@@ -66,4 +66,34 @@ describe('ScraperService', () => {
     expect(resultado.itens).toHaveLength(20);
     expect(resultado.itens[0].dados.titulo).toBe('Frankenstein');
   });
+
+  it('COL-18 página sem os itens falha citando a URL e o seletor, sem esperar mais que o TIMEOUT', async () => {
+    modulo = await criarModuloColeta({
+      ambiente: { TIMEOUT: 1000 },
+      rotas: { corpos: { 'https://books.toscrape.com/': '<html><body><p>Em manutenção</p></body></html>' } },
+    });
+
+    const inicio = Date.now();
+    const resultado = await modulo.get(ScraperService).coletar(ALVOS.livros, 2);
+
+    expect(resultado.erro).toEqual({
+      url: 'https://books.toscrape.com/',
+      mensagem: 'Itens não encontrados em https://books.toscrape.com/: o seletor "article.product_pod" não apareceu em 1000 ms',
+    });
+    expect(resultado.itens).toHaveLength(0);
+    expect(resultado.paginasLidas).toBe(0);
+    expect(Date.now() - inicio).toBeLessThan(5000);
+  });
+
+  it('COL-19 uma página que falha no meio devolve o que já foi coletado e a URL da falha', async () => {
+    modulo = await criarModuloColeta({ rotas: { semRedePara: ['https://books.toscrape.com/catalogue/page-2.html'] } });
+
+    const resultado = await modulo.get(ScraperService).coletar(ALVOS.livros, 3);
+
+    expect(resultado.itens).toHaveLength(20);
+    expect(resultado.paginasLidas).toBe(1);
+    expect(resultado.erro?.url).toBe('https://books.toscrape.com/catalogue/page-2.html');
+    expect(resultado.erro?.mensagem).toContain('Não foi possível abrir https://books.toscrape.com/catalogue/page-2.html');
+  });
 });
+

@@ -2,6 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { BancoService } from '../banco/banco.service';
 import { Command, CommandRunner, Option } from 'nest-commander';
 import { Ambiente } from '../config/ambiente';
+import { primeiraLinha } from '../exemplos/exemplo';
 import { ExcelService } from '../saidas/excel.service';
 import { ALVOS } from '../scraper/alvos';
 import { ScraperService } from '../scraper/scraper.service';
@@ -49,19 +50,40 @@ export class ColetarCommand extends CommandRunner {
       `  Páginas lidas: ${resultado.paginasLidas}`,
       `  Itens coletados: ${resultado.itens.length}`,
     ];
+    const falhas: string[] = [];
+    // Cada saída no seu try/catch: o Excel falhar não impede o banco, e vice-versa.
     if (saida === 'excel' || saida === 'ambos') {
-      resumo.push(`  Excel: ${await this.excel.salvar(alvo, resultado.itens)}`);
+      try {
+        resumo.push(`  Excel: ${await this.excel.salvar(alvo, resultado.itens)}`);
+      } catch (erro) {
+        resumo.push(`  Excel: falhou - ${primeiraLinha(erro)}`);
+        falhas.push('Excel falhou');
+      }
     }
     if (saida === 'db' || saida === 'ambos') {
-      const { novos, atualizados, ignorados } = await this.banco.salvar(alvo, resultado.itens);
-      // Os ignorados só aparecem quando há algum, para não poluir o caso comum.
-      const semChave = ignorados > 0 ? `, ${ignorados} ignorados (sem ${alvo.campoChave})` : '';
-      resumo.push(
-        `  Banco: ${novos} novos, ${atualizados} atualizados${semChave} (${this.config.get('DB_PATH', { infer: true })})`,
-      );
+      try {
+        const { novos, atualizados, ignorados } = await this.banco.salvar(alvo, resultado.itens);
+        // Os ignorados só aparecem quando há algum, para não poluir o caso comum.
+        const semChave = ignorados > 0 ? `, ${ignorados} ignorados (sem ${alvo.campoChave})` : '';
+        resumo.push(
+          `  Banco: ${novos} novos, ${atualizados} atualizados${semChave} (${this.config.get('DB_PATH', { infer: true })})`,
+        );
+      } catch (erro) {
+        resumo.push(`  Banco: falhou - ${primeiraLinha(erro)}`);
+        falhas.push('Banco falhou');
+      }
+    }
+    if (resultado.erro) {
+      resumo.push(`  Erro na coleta: ${resultado.erro.url}: ${resultado.erro.mensagem}`);
+      falhas.unshift('a coleta parou antes do fim');
     }
     resumo.push(`  Duração: ${((Date.now() - inicio) / 1000).toFixed(1)} s`);
     for (const linha of resumo) console.log(linha);
+
+    // O resumo sai antes: mesmo falhando, a pessoa vê o que foi salvo. O throw
+    // faz o serviceErrorHandler do cli.ts sair com código 1, então um script
+    // ou um CI que rode a coleta percebe que algo deu errado.
+    if (falhas.length > 0) throw new Error(`Coleta incompleta: ${falhas.join('; ')}`);
   }
 
   // O nest-commander chama o método do @Option com o texto da opção; aqui ele

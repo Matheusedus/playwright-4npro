@@ -29,6 +29,8 @@ export interface OpcoesRotas {
   semRedePara?: string[];
   /** A página de login abre, mas o envio (POST /login) falha como se a rede caísse. */
   semRedeNoEnvioDoLogin?: boolean;
+  /** HTML que substitui a fixture destas URLs (ex.: uma página sem os itens). */
+  corpos?: Record<string, string>;
 }
 
 /** O que a página pediu e o que a rota respondeu, para o teste conferir. */
@@ -93,6 +95,9 @@ export async function instalarRotas(
         body: '<meta http-equiv="refresh" content="0;url=https://quotes.toscrape.com/">',
       });
     }
+
+    const corpo = opcoes.corpos?.[requisicao.url()];
+    if (corpo !== undefined) return rota.fulfill({ contentType: 'text/html; charset=utf-8', body: corpo });
 
     const fixture = FIXTURES[requisicao.url()];
     if (fixture) {

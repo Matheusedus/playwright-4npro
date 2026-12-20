@@ -1,7 +1,8 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { TestingModule } from '@nestjs/testing';
+import type { Browser } from 'playwright';
 import { capturarConsole, criarModuloColeta } from '../../test/modulo-coleta';
 import { novoRegistro } from '../../test/rotas';
 import { ColetarCommand } from './coletar.command';
@@ -102,4 +103,71 @@ describe('ColetarCommand', () => {
     expect(saida.linhas.some((linha) => /^ {2}Excel: exports\/livros_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.xlsx$/.test(linha))).toBe(true);
     expect(saida.linhas.some((linha) => /^ {2}Duração: \d+\.\d s$/.test(linha))).toBe(true);
   });
+
+  it('COL-19 falha no meio: salva o já coletado nas saídas, resume com a URL e o motivo e termina em erro', async () => {
+    const dbPath = join(pasta, 'teste.sqlite');
+    modulo = await criarModuloColeta({
+      ambiente: { DB_PATH: dbPath },
+      rotas: { semRedePara: ['https://books.toscrape.com/catalogue/page-2.html'] },
+    });
+
+    await expect(modulo.get(ColetarCommand).run(['livros'], { saida: 'ambos', paginas: '3' })).rejects.toThrow(
+      'Coleta incompleta',
+    );
+
+    expect(saida.linhas).toContain('  Itens coletados: 20');
+    expect(saida.linhas).toContain(`  Banco: 20 novos, 0 atualizados (${dbPath})`);
+    expect(readdirSync(join(pasta, 'exports'))).toHaveLength(1);
+    const linhaErro = saida.linhas.find((linha) => linha.startsWith('  Erro na coleta: '));
+    expect(linhaErro).toContain('https://books.toscrape.com/catalogue/page-2.html: Não foi possível abrir');
+    // O resumo saiu inteiro antes do erro.
+    expect(saida.linhas.at(-1)).toMatch(/^ {2}Duração: /);
+  });
+
+  it('COL-20 o Excel falha e o banco grava mesmo assim; o resumo diz qual falhou e por quê', async () => {
+    const dbPath = join(pasta, 'teste.sqlite');
+    // Um arquivo chamado "exports" impede criar a pasta exports/.
+    writeFileSync(join(pasta, 'exports'), '');
+    modulo = await criarModuloColeta({ ambiente: { DB_PATH: dbPath } });
+
+    await expect(modulo.get(ColetarCommand).run(['livros'], { saida: 'ambos' })).rejects.toThrow(
+      'Coleta incompleta: Excel falhou',
+    );
+
+    expect(saida.linhas).toContain(`  Banco: 20 novos, 0 atualizados (${dbPath})`);
+    expect(saida.linhas.find((linha) => linha.startsWith('  Excel: '))).toMatch(/^ {2}Excel: falhou - .*EEXIST/);
+  });
+
+  it('COL-20 o banco falha e o Excel grava mesmo assim; o resumo diz qual falhou e por quê', async () => {
+    // A pasta do banco não pode ser criada: no caminho há um arquivo comum.
+    writeFileSync(join(pasta, 'arquivo'), '');
+    modulo = await criarModuloColeta({ ambiente: { DB_PATH: join(pasta, 'arquivo', 'teste.sqlite') } });
+
+    await expect(modulo.get(ColetarCommand).run(['livros'], { saida: 'ambos' })).rejects.toThrow(
+      'Coleta incompleta: Banco falhou',
+    );
+
+    expect(readdirSync(join(pasta, 'exports'))).toHaveLength(1);
+    expect(saida.linhas.find((linha) => linha.startsWith('  Banco: '))).toMatch(/^ {2}Banco: falhou - .*EEXIST/);
+  });
+
+  it('COL-21 com sucesso ou falha, a página da coleta é fechada e o navegador fecha com a app', async () => {
+    const registro = novoRegistro();
+    modulo = await criarModuloColeta({
+      registro,
+      rotas: { semRedePara: ['https://books.toscrape.com/catalogue/page-2.html'] },
+    });
+    const comando = modulo.get(ColetarCommand);
+
+    await comando.run(['livros'], { saida: 'excel' });
+    await expect(comando.run(['livros'], { saida: 'excel', paginas: '2' })).rejects.toThrow('Coleta incompleta');
+
+    expect(registro.paginas).toHaveLength(2);
+    for (const pagina of registro.paginas) expect(pagina.isClosed()).toBe(true);
+    const navegador: Browser | null = registro.paginas[0].context().browser();
+    await modulo.close();
+    modulo = undefined;
+    expect(navegador?.isConnected()).toBe(false);
+  });
 });
+
