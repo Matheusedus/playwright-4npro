@@ -9,7 +9,7 @@
 
 - [x] **S1** `exemplo ler-textos` de ponta a ponta sem internet: comando `exemplo [nome]`, `ExemplosModule`, `abrir()`, rotas de teste com fixtures - EX-01, EX-02, EX-06, EX-14
   Where: `src/exemplos/{exemplo.ts,exemplo.command.ts,exemplos.module.ts,ler-textos.exemplo.ts}`, `src/app.module.ts`, `test/rotas.ts`, `test/fixtures/*`, testes `src/exemplos/ler-textos.exemplo.spec.ts`, `test/exemplo.e2e-spec.ts`
-- [ ] **S2** `exemplo navegar`: três níveis, título e print - EX-03, EX-04, EX-05, EX-15
+- [x] **S2** `exemplo navegar`: três níveis, título e print - EX-03, EX-04, EX-05, EX-15
   Where: `src/exemplos/navegar.exemplo.ts`, `.gitignore`, teste `src/exemplos/navegar.exemplo.spec.ts`
 - [ ] **S3** `exemplo clicar-paginar` e `exemplo conteudo-js` - EX-07, EX-10
   Where: `src/exemplos/{clicar-paginar,conteudo-js}.exemplo.ts`, `src/exemplos/buscar-html.ts`, testes `*.exemplo.spec.ts`

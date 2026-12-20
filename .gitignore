@@ -9,3 +9,6 @@ coverage/
 
 # Cache do Python gerado pelos scripts da skill
 __pycache__/
+
+# Prints gerados pelo exemplo navegar (refeitos a cada execução)
+prints/
